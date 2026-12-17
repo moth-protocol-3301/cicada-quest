@@ -15,15 +15,19 @@
     input { flex: 1; }
     button { cursor: pointer; }
     .hint-btn { margin-top: 10px; font-size: 0.85rem; color: #94a3b8; }
-    #hintBox { display: none; margin-top: 10px; padding: 10px 12px; background: #0b0c0e; border-left: 2px solid #94a3b8; color: #cbd5e1; font-size: 0.9rem; }
-    #msg, #msg2 { margin-top: 10px; min-height: 1.2em; color: #f87171; }
-    #next, #next3 { display: none; margin-top: 18px; padding-top: 16px; border-top: 1px solid #262a33; }
+    .hint-box { display: none; margin-top: 10px; padding: 10px 12px; background: #0b0c0e; border-left: 2px solid #94a3b8; color: #cbd5e1; font-size: 0.9rem; }
+    #msg, #msg2, #msg3 { margin-top: 10px; min-height: 1.2em; color: #f87171; }
+    #next, #next3, #finalBox { display: none; margin-top: 18px; padding-top: 16px; border-top: 1px solid #262a33; }
   </style>
 </head>
 <body>
   <div class="box">
     <h1>СИГНАЛ // 01</h1>
     <p>Первый слой открыт. Введи ключ, чтобы открыть следующий этап.</p>
+
+    <button id="hintBtn1" class="hint-btn" type="button">Подсказка</button>
+    <div id="hintBox1" class="hint-box"></div>
+
     <div class="row">
       <input id="key" type="text" placeholder="Введи ключ..." autocomplete="off" />
       <button id="go" type="button">ОК</button>
@@ -34,8 +38,10 @@
       <h1>СИГНАЛ // 02</h1>
       <p>Переведи HEX в буквы, затем сдвинь каждую букву на 3 шага назад по латинскому алфавиту.</p>
       <div class="code-line">7A 72 6F 69</div>
-      <button id="hintBtn" class="hint-btn" type="button">Подсказка</button>
-      <div id="hintBox"></div>
+
+      <button id="hintBtn2" class="hint-btn" type="button">Подсказка</button>
+      <div id="hintBox2" class="hint-box"></div>
+
       <div class="row">
         <input id="key2" type="text" placeholder="Ответ на СИГНАЛ // 02..." autocomplete="off" />
         <button id="go2" type="button">ОК</button>
@@ -44,16 +50,61 @@
 
       <div id="next3">
         <h1>СИГНАЛ // 03</h1>
-        <p>Второй барьер взят.</p>
+        <p>Расшифруй сигнал Морзе (пробелы разделяют буквы).</p>
+        <div class="code-line">-.-. .. .--. .... . .-.</div>
+
+        <button id="hintBtn3" class="hint-btn" type="button">Подсказка</button>
+        <div id="hintBox3" class="hint-box"></div>
+
+        <div class="row">
+          <input id="key3" type="text" placeholder="Ответ на СИГНАЛ // 03..." autocomplete="off" />
+          <button id="go3" type="button">ОК</button>
+        </div>
+        <div id="msg3"></div>
+
+        <div id="finalBox">
+          <h1>СИГНАЛ // ЗАВЕРШЁН</h1>
+          <p>Все три узла пройдены. Какой следующий слой делаем?</p>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
+    function setupHints(btnId, boxId, hints) {
+      const btn = document.getElementById(btnId);
+      const box = document.getElementById(boxId);
+      let step = 0;
+      btn.addEventListener("click", () => {
+        step++;
+        box.style.display = "block";
+        box.textContent = hints[Math.min(step - 1, hints.length - 1)];
+      });
+    }
+
+    setupHints("hintBtn1", "hintBox1", [
+      "Подсказка 1: это название насекомого, связанного с загадкой 3301.",
+      "Подсказка 2: слово из 6 букв на английском, начинается на «c».",
+      "Подсказка 3: ключ — cicada."
+    ]);
+
+    setupHints("hintBtn2", "hintBox2", [
+      "Подсказка 1: каждая пара символов в HEX — это код одной буквы ASCII (61 = a).",
+      "Подсказка 2: 7A 72 6F 69 в тексте даёт «zroi». Сдвинь «z» на 3 назад по кругу (z -> y -> x -> w).",
+      "Подсказка 3: слово из 4 букв — хищник из леса (ответ: wolf)."
+    ]);
+
+    setupHints("hintBtn3", "hintBox3", [
+      "Подсказка 1: точка — короткий сигнал, тире — длинный.",
+      "Подсказка 2: первые две буквы — «-.-.» (C) и «..» (I).",
+      "Подсказка 3: английское слово «шифр» из 6 букв (ответ: cipher)."
+    ]);
+
     const keyInput = document.getElementById("key");
     const goBtn = document.getElementById("go");
     const msg = document.getElementById("msg");
     const next = document.getElementById("next");
+
     function check() {
       if (keyInput.value.trim().toLowerCase() === "cicada") {
         msg.style.color = "#4ade80"; msg.textContent = "Верно."; next.style.display = "block";
@@ -64,21 +115,11 @@
     goBtn.addEventListener("click", check);
     keyInput.addEventListener("keydown", (e) => { if (e.key === "Enter") check(); });
 
-    const hintBtn = document.getElementById("hintBtn");
-    const hintBox = document.getElementById("hintBox");
-    let hintStep = 0;
-    hintBtn.addEventListener("click", () => {
-      hintStep++;
-      hintBox.style.display = "block";
-      if (hintStep === 1) hintBox.textContent = "Подсказка 1: каждая пара символов в HEX — это код одной буквы ASCII (61 = a).";
-      else if (hintStep === 2) hintBox.textContent = "Подсказка 2: 7A 72 6F 69 в тексте даёт «zroi». Сдвинь «z» на 3 назад по кругу (z -> y -> x -> w).";
-      else hintBox.textContent = "Подсказка 3: слово из 4 букв — хищник из леса (ответ: wolf).";
-    });
-
     const key2Input = document.getElementById("key2");
     const go2Btn = document.getElementById("go2");
     const msg2 = document.getElementById("msg2");
     const next3 = document.getElementById("next3");
+
     function check2() {
       if (key2Input.value.trim().toLowerCase() === "wolf") {
         msg2.style.color = "#4ade80"; msg2.textContent = "Ключ принят."; next3.style.display = "block";
@@ -88,6 +129,21 @@
     }
     go2Btn.addEventListener("click", check2);
     key2Input.addEventListener("keydown", (e) => { if (e.key === "Enter") check2(); });
+
+    const key3Input = document.getElementById("key3");
+    const go3Btn = document.getElementById("go3");
+    const msg3 = document.getElementById("msg3");
+    const finalBox = document.getElementById("finalBox");
+
+    function check3() {
+      if (key3Input.value.trim().toLowerCase() === "cipher") {
+        msg3.style.color = "#4ade80"; msg3.textContent = "Доступ открыт."; finalBox.style.display = "block";
+      } else {
+        msg3.style.color = "#f87171"; msg3.textContent = "Ошибка декодирования.";
+      }
+    }
+    go3Btn.addEventListener("click", check3);
+    key3Input.addEventListener("keydown", (e) => { if (e.key === "Enter") check3(); });
   </script>
 </body>
 </html>
