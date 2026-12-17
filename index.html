@@ -24,6 +24,14 @@
     }
     h1 { font-size: 1.1rem; letter-spacing: 0.15em; color: #94a3b8; margin-top: 0; }
     p { line-height: 1.6; }
+    .code-line {
+      background: #0b0c0e;
+      border: 1px dashed #334155;
+      padding: 10px 12px;
+      margin: 12px 0;
+      color: #cbd5e1;
+      letter-spacing: 0.08em;
+    }
     .row { display: flex; gap: 8px; margin-top: 14px; }
     input, button {
       background: #0b0c0e;
@@ -34,8 +42,8 @@
     }
     input { flex: 1; }
     button { cursor: pointer; }
-    #msg { margin-top: 10px; min-height: 1.2em; color: #f87171; }
-    #next {
+    #msg, #msg2 { margin-top: 10px; min-height: 1.2em; color: #f87171; }
+    #next, #next3 {
       display: none;
       margin-top: 18px;
       padding-top: 16px;
@@ -56,7 +64,19 @@
 
     <div id="next">
       <h1>СИГНАЛ // 02</h1>
-      <p>Красава, второй этап открыт!</p>
+      <p>Переведи HEX в буквы, затем сдвинь каждую букву на 3 шага назад по латинскому алфавиту.</p>
+      <div class="code-line">7A 72 6F 69</div>
+
+      <div class="row">
+        <input id="key2" type="text" placeholder="Ответ на СИГНАЛ // 02..." autocomplete="off" />
+        <button id="go2" type="button">ОК</button>
+      </div>
+      <div id="msg2"></div>
+
+      <div id="next3">
+        <h1>СИГНАЛ // 03</h1>
+        <p>Второй барьер взят.</p>
+      </div>
     </div>
   </div>
 
@@ -80,6 +100,27 @@
     goBtn.addEventListener("click", check);
     keyInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") check();
+    });
+
+    const key2Input = document.getElementById("key2");
+    const go2Btn = document.getElementById("go2");
+    const msg2 = document.getElementById("msg2");
+    const next3 = document.getElementById("next3");
+
+    function check2() {
+      if (key2Input.value.trim().toLowerCase() === "wolf") {
+        msg2.style.color = "#4ade80";
+        msg2.textContent = "Ключ принят.";
+        next3.style.display = "block";
+      } else {
+        msg2.style.color = "#f87171";
+        msg2.textContent = "Не тот сигнал.";
+      }
+    }
+
+    go2Btn.addEventListener("click", check2);
+    key2Input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") check2();
     });
   </script>
 </body>
