@@ -83,7 +83,7 @@
 
     const c = document.getElementById("clueCanvas"), ctx = c.getContext("2d");
     ctx.fillStyle = "#06080c"; ctx.fillRect(0, 0, c.width, c.height);
-    ctx.strokeStyle = "rgba(56,189,248,0.15)";
+    ctx.strokeStyle = "rgba(212, 168, 83, 0.16)";
     for (let x = 0; x < c.width; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, c.height); ctx.stroke(); }
     for (let y = 0; y < c.height; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(c.width, y); ctx.stroke(); }
     ctx.fillStyle = "#f8fafc"; ctx.font = "bold 20px monospace"; ctx.textAlign = "center";
@@ -118,5 +118,5 @@
     const saved = Number(localStorage.getItem(STORAGE_KEY) || "0");
     if (saved > 0) applyState(saved);
   </script>
-</body>
+<style>@keyframes popIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}.stage{animation:popIn .45s var(--ease)}h1::before{content:'◈ ';color:var(--accent)}</style></body>
 </html>
