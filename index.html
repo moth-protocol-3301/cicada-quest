@@ -17,22 +17,70 @@
     }
     .box {
       max-width: 600px;
+      width: 100%;
       border: 1px solid #262a33;
       padding: 24px;
       background: #111318;
     }
-    h1 { font-size: 1.1rem; letter-spacing: 0.15em; color: #94a3b8; }
+    h1 { font-size: 1.1rem; letter-spacing: 0.15em; color: #94a3b8; margin-top: 0; }
     p { line-height: 1.6; }
+    .row { display: flex; gap: 8px; margin-top: 14px; }
+    input, button {
+      background: #0b0c0e;
+      color: #e6e8eb;
+      border: 1px solid #262a33;
+      padding: 10px 12px;
+      font-family: monospace;
+    }
+    input { flex: 1; }
+    button { cursor: pointer; }
+    #msg { margin-top: 10px; min-height: 1.2em; color: #f87171; }
+    #next {
+      display: none;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid #262a33;
+    }
   </style>
 </head>
 <body>
-  <!-- Подсказка (Base64): c2Vjb25kX3N0YWdl -->
   <div class="box">
     <h1>СИГНАЛ // 01</h1>
-    <p>Первый слой открыт. Ищи то, что скрыто от глаз на экране, но лежит в исходном коде.</p>
+    <p>Первый слой открыт. Введи ключ, чтобы открыть следующий этап.</p>
+
+    <div class="row">
+      <input id="key" type="text" placeholder="Введи ключ..." autocomplete="off" />
+      <button id="go" type="button">ОК</button>
+    </div>
+    <div id="msg"></div>
+
+    <div id="next">
+      <h1>СИГНАЛ // 02</h1>
+      <p>Красава, второй этап открыт!</p>
+    </div>
   </div>
+
   <script>
-    console.log("3301: проверь HTML-комментарии.");
+    const keyInput = document.getElementById("key");
+    const goBtn = document.getElementById("go");
+    const msg = document.getElementById("msg");
+    const next = document.getElementById("next");
+
+    function check() {
+      if (keyInput.value.trim().toLowerCase() === "cicada") {
+        msg.style.color = "#4ade80";
+        msg.textContent = "Верно.";
+        next.style.display = "block";
+      } else {
+        msg.style.color = "#f87171";
+        msg.textContent = "Неверно.";
+      }
+    }
+
+    goBtn.addEventListener("click", check);
+    keyInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") check();
+    });
   </script>
 </body>
 </html>
