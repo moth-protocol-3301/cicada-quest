@@ -5,57 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>3301 // Узел 01</title>
   <style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      background: #0b0c0e;
-      color: #e6e8eb;
-      font-family: monospace;
-      padding: 20px;
-    }
-    .box {
-      max-width: 600px;
-      width: 100%;
-      border: 1px solid #262a33;
-      padding: 24px;
-      background: #111318;
-    }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0b0c0e; color: #e6e8eb; font-family: monospace; padding: 20px; }
+    .box { max-width: 600px; width: 100%; border: 1px solid #262a33; padding: 24px; background: #111318; }
     h1 { font-size: 1.1rem; letter-spacing: 0.15em; color: #94a3b8; margin-top: 0; }
     p { line-height: 1.6; }
-    .code-line {
-      background: #0b0c0e;
-      border: 1px dashed #334155;
-      padding: 10px 12px;
-      margin: 12px 0;
-      color: #cbd5e1;
-      letter-spacing: 0.08em;
-    }
+    .code-line { background: #0b0c0e; border: 1px dashed #334155; padding: 10px 12px; margin: 12px 0; color: #cbd5e1; letter-spacing: 0.08em; }
     .row { display: flex; gap: 8px; margin-top: 14px; }
-    input, button {
-      background: #0b0c0e;
-      color: #e6e8eb;
-      border: 1px solid #262a33;
-      padding: 10px 12px;
-      font-family: monospace;
-    }
+    input, button { background: #0b0c0e; color: #e6e8eb; border: 1px solid #262a33; padding: 10px 12px; font-family: monospace; }
     input { flex: 1; }
     button { cursor: pointer; }
+    .hint-btn { margin-top: 10px; font-size: 0.85rem; color: #94a3b8; }
+    #hintBox { display: none; margin-top: 10px; padding: 10px 12px; background: #0b0c0e; border-left: 2px solid #94a3b8; color: #cbd5e1; font-size: 0.9rem; }
     #msg, #msg2 { margin-top: 10px; min-height: 1.2em; color: #f87171; }
-    #next, #next3 {
-      display: none;
-      margin-top: 18px;
-      padding-top: 16px;
-      border-top: 1px solid #262a33;
-    }
+    #next, #next3 { display: none; margin-top: 18px; padding-top: 16px; border-top: 1px solid #262a33; }
   </style>
 </head>
 <body>
   <div class="box">
     <h1>СИГНАЛ // 01</h1>
     <p>Первый слой открыт. Введи ключ, чтобы открыть следующий этап.</p>
-
     <div class="row">
       <input id="key" type="text" placeholder="Введи ключ..." autocomplete="off" />
       <button id="go" type="button">ОК</button>
@@ -66,7 +34,8 @@
       <h1>СИГНАЛ // 02</h1>
       <p>Переведи HEX в буквы, затем сдвинь каждую букву на 3 шага назад по латинскому алфавиту.</p>
       <div class="code-line">7A 72 6F 69</div>
-
+      <button id="hintBtn" class="hint-btn" type="button">Подсказка</button>
+      <div id="hintBox"></div>
       <div class="row">
         <input id="key2" type="text" placeholder="Ответ на СИГНАЛ // 02..." autocomplete="off" />
         <button id="go2" type="button">ОК</button>
@@ -85,43 +54,40 @@
     const goBtn = document.getElementById("go");
     const msg = document.getElementById("msg");
     const next = document.getElementById("next");
-
     function check() {
       if (keyInput.value.trim().toLowerCase() === "cicada") {
-        msg.style.color = "#4ade80";
-        msg.textContent = "Верно.";
-        next.style.display = "block";
+        msg.style.color = "#4ade80"; msg.textContent = "Верно."; next.style.display = "block";
       } else {
-        msg.style.color = "#f87171";
-        msg.textContent = "Неверно.";
+        msg.style.color = "#f87171"; msg.textContent = "Неверно.";
       }
     }
-
     goBtn.addEventListener("click", check);
-    keyInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") check();
+    keyInput.addEventListener("keydown", (e) => { if (e.key === "Enter") check(); });
+
+    const hintBtn = document.getElementById("hintBtn");
+    const hintBox = document.getElementById("hintBox");
+    let hintStep = 0;
+    hintBtn.addEventListener("click", () => {
+      hintStep++;
+      hintBox.style.display = "block";
+      if (hintStep === 1) hintBox.textContent = "Подсказка 1: каждая пара символов в HEX — это код одной буквы ASCII (61 = a).";
+      else if (hintStep === 2) hintBox.textContent = "Подсказка 2: 7A 72 6F 69 в тексте даёт «zroi». Сдвинь «z» на 3 назад по кругу (z -> y -> x -> w).";
+      else hintBox.textContent = "Подсказка 3: слово из 4 букв — хищник из леса (ответ: wolf).";
     });
 
     const key2Input = document.getElementById("key2");
     const go2Btn = document.getElementById("go2");
     const msg2 = document.getElementById("msg2");
     const next3 = document.getElementById("next3");
-
     function check2() {
       if (key2Input.value.trim().toLowerCase() === "wolf") {
-        msg2.style.color = "#4ade80";
-        msg2.textContent = "Ключ принят.";
-        next3.style.display = "block";
+        msg2.style.color = "#4ade80"; msg2.textContent = "Ключ принят."; next3.style.display = "block";
       } else {
-        msg2.style.color = "#f87171";
-        msg2.textContent = "Не тот сигнал.";
+        msg2.style.color = "#f87171"; msg2.textContent = "Не тот сигнал.";
       }
     }
-
     go2Btn.addEventListener("click", check2);
-    key2Input.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") check2();
-    });
+    key2Input.addEventListener("keydown", (e) => { if (e.key === "Enter") check2(); });
   </script>
 </body>
 </html>
