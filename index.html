@@ -12,13 +12,13 @@
   html, body {
     margin: 0;
     min-height: 100vh;
-    background: #050505;
+    background: #040404;
     color: #dcdcdc;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     overflow-x: hidden;
   }
 
-  /* Чёрно-белый анимированный фон: дым/свет + плёночное зерно */
+  /* 3D чёрно-белое звёздное поле на фоне */
   #bgCanvas {
     position: fixed;
     inset: 0;
@@ -26,14 +26,13 @@
     height: 100%;
     z-index: 0;
     pointer-events: none;
-    opacity: 0.72;
   }
   .vignette {
     position: fixed;
     inset: 0;
     z-index: 1;
     pointer-events: none;
-    background: radial-gradient(circle at 50% 40%, transparent 35%, rgba(0, 0, 0, 0.85) 100%);
+    background: radial-gradient(circle at 50% 45%, transparent 32%, rgba(0, 0, 0, 0.88) 100%);
   }
 
   .page {
@@ -49,11 +48,11 @@
   .wrap {
     width: 100%;
     max-width: 680px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(11, 11, 11, 0.84);
-    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(9, 9, 9, 0.8);
+    backdrop-filter: blur(7px);
     padding: 28px;
-    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.9);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.92);
     animation: fadeUp 0.65s ease both;
   }
 
@@ -244,66 +243,128 @@
 </div>
 
 <script>
-// Чёрно-белая реалистичная анимация: плавный туман/дым + зерно плёнки
-(function initCinemaBg() {
+// Плавный 3D-полёт чёрно-белых звёзд с глубиной и лёгким параллаксом
+(function init3DStars() {
   const canvas = document.getElementById("bgCanvas");
   const ctx = canvas.getContext("2d");
-  let w = 0, h = 0, t = 0;
 
-  const puffs = Array.from({ length: 14 }, (_, i) => ({
-    x: (i * 197) % 1200,
-    y: (i * 131) % 800,
-    r: 140 + (i % 5) * 55,
-    vx: (i % 2 === 0 ? 1 : -1) * (0.14 + (i % 4) * 0.05),
-    vy: Math.sin(i) * 0.09,
-    alpha: 0.025 + (i % 3) * 0.012
-  }));
+  let w = 0, h = 0, cx = 0, cy = 0;
+  let targetCamX = 0, targetCamY = 0;
+  let camX = 0, camY = 0;
+
+  const MAX_DEPTH = 1400;
+  const STAR_COUNT = 260;
+
+  function makeStar(randomZ) {
+    const spreadX = Math.max(1200, w * 1.6);
+    const spreadY = Math.max(900, h * 1.6);
+    return {
+      x: (Math.random() - 0.5) * spreadX,
+      y: (Math.random() - 0.5) * spreadY,
+      z: randomZ ? Math.random() * MAX_DEPTH + 1 : MAX_DEPTH,
+      baseSize: 0.7 + Math.random() * 1.9,
+      speed: 1.6 + Math.random() * 2.1,
+      driftPhase: Math.random() * Math.PI * 2,
+      twinkleSpeed: 0.015 + Math.random() * 0.025
+    };
+  }
+
+  let stars = [];
 
   function resize() {
-    w = canvas.width = window.innerWidth;
-    h = canvas.height = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cx = w * 0.5;
+    cy = h * 0.5;
   }
+
   resize();
+  stars = Array.from({ length: STAR_COUNT }, () => makeStar(true));
   window.addEventListener("resize", resize);
 
+  window.addEventListener("pointermove", (e) => {
+    targetCamX = ((e.clientX / Math.max(1, w)) - 0.5) * 140;
+    targetCamY = ((e.clientY / Math.max(1, h)) - 0.5) * 110;
+  }, { passive: true });
+
+  window.addEventListener("deviceorientation", (e) => {
+    if (typeof e.gamma === "number" && typeof e.beta === "number") {
+      targetCamX = Math.max(-140, Math.min(140, e.gamma * 3.2));
+      targetCamY = Math.max(-110, Math.min(110, (e.beta - 45) * 2.5));
+    }
+  }, { passive: true });
+
+  let tick = 0;
+
   function frame() {
-    t += 0.012;
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = "#060606";
+    tick += 1;
+    camX += (targetCamX - camX) * 0.04;
+    camY += (targetCamY - camY) * 0.04;
+
+    // Мягкий шлейф для плавности движения
+    ctx.fillStyle = "rgba(4, 4, 4, 0.36)";
     ctx.fillRect(0, 0, w, h);
 
-    for (const p of puffs) {
-      p.x += p.vx + Math.cos(t + p.r) * 0.12;
-      p.y += p.vy + Math.sin(t * 0.8 + p.r) * 0.1;
+    const fov = 420;
 
-      if (p.x < -p.r) p.x = w + p.r;
-      if (p.x > w + p.r) p.x = -p.r;
-      if (p.y < -p.r) p.y = h + p.r;
-      if (p.y > h + p.r) p.y = -p.r;
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
+      s.z -= s.speed;
+      s.driftPhase += s.twinkleSpeed;
 
-      const grad = ctx.createRadialGradient(p.x, p.y, p.r * 0.08, p.x, p.y, p.r);
-      grad.addColorStop(0, `rgba(235, 235, 235, ${p.alpha})`);
-      grad.addColorStop(0.55, `rgba(140, 140, 140, ${p.alpha * 0.45})`);
-      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = grad;
+      if (s.z <= 8) {
+        stars[i] = makeStar(false);
+        continue;
+      }
+
+      const prevZ = s.z + s.speed * 2.2;
+      const scale = fov / s.z;
+      const prevScale = fov / prevZ;
+
+      const sx = cx + (s.x - camX * (1 - s.z / MAX_DEPTH)) * scale;
+      const sy = cy + (s.y - camY * (1 - s.z / MAX_DEPTH)) * scale;
+
+      if (sx < -60 || sx > w + 60 || sy < -60 || sy > h + 60) {
+        continue;
+      }
+
+      const px = cx + (s.x - camX * (1 - prevZ / MAX_DEPTH)) * prevScale;
+      const py = cy + (s.y - camY * (1 - prevZ / MAX_DEPTH)) * prevScale;
+
+      const depthFactor = 1 - s.z / MAX_DEPTH;
+      const twinkle = 0.75 + 0.25 * Math.sin(s.driftPhase);
+      const alpha = Math.min(0.95, Math.max(0.06, Math.pow(depthFactor, 1.35) * twinkle));
+      const radius = Math.max(0.45, s.baseSize * scale * 0.65);
+
+      // Мягкий вытянутый след падения/полёта в 3D
+      ctx.strokeStyle = `rgba(235, 235, 235, ${alpha * 0.42})`;
+      ctx.lineWidth = Math.max(0.5, radius * 0.75);
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
+      ctx.moveTo(px, py);
+      ctx.lineTo(sx, sy);
+      ctx.stroke();
 
-    // Лёгкое плёночное зерно
-    const grainCount = Math.min(900, Math.floor((w * h) / 1400));
-    for (let i = 0; i < grainCount; i++) {
-      const gx = (Math.sin(t * 37.1 + i * 12.9898) * 43758.5453);
-      const x = (gx - Math.floor(gx)) * w;
-      const gy = (Math.sin(t * 19.7 + i * 78.233) * 29412.123);
-      const y = (gy - Math.floor(gy)) * h;
-      ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.035)" : "rgba(0,0,0,0.06)";
-      ctx.fillRect(x, y, 1.5, 1.5);
+      // Объёмная точка звезды с мягким свечением
+      const glow = ctx.createRadialGradient(sx, sy, 0, sx, sy, radius * 2.4);
+      glow.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
+      glow.addColorStop(0.45, `rgba(215, 215, 215, ${alpha * 0.55})`);
+      glow.addColorStop(1, "rgba(255, 255, 255, 0)");
+
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(sx, sy, radius * 2.4, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     requestAnimationFrame(frame);
   }
+
+  ctx.fillStyle = "#040404";
+  ctx.fillRect(0, 0, w, h);
   requestAnimationFrame(frame);
 })();
 
