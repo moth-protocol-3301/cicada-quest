@@ -1,124 +1,409 @@
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet"><!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3301 // СИГНАЛ</title>
-  <style>
-    :root { --bg:#07090d; --panel:#0e1219; --panel-2:#131923; --border:#1e293b; --text:#e2e8f0; --muted:#64748b; --accent:#38bdf8; --ok:#22c55e; --err:#ef4444; }
-    * { box-sizing:border-box; }
-    body { margin:0; min-height:100vh; display:grid; place-items:center; background:radial-gradient(circle at 50% 0%, rgba(56,189,248,0.08), transparent 55%), var(--bg); color:var(--text); font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; padding:18px; }
-    .wrap { max-width:920px; width:100%; }
-    .topbar { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 14px; border:1px solid var(--border); border-bottom:none; background:var(--panel-2); font-size:0.8rem; color:var(--muted); }
-    .status-pill { color:var(--accent); font-weight:700; }
-    .reset-btn { background:transparent; border:1px solid var(--border); color:var(--muted); padding:4px 10px; font-size:0.75rem; cursor:pointer; font-family:inherit; }
-    .box { border:1px solid var(--border); padding:22px; background:var(--panel); box-shadow:0 20px 50px rgba(0,0,0,0.55); }
-    h1 { font-size:1.05rem; letter-spacing:0.16em; color:var(--accent); margin:0 0 8px 0; text-transform:uppercase; }
-    p { line-height:1.6; margin:8px 0; color:#cbd5e1; font-size:0.94rem; }
-    .code-line { background:var(--bg); border:1px dashed #334155; padding:12px 14px; margin:12px 0; color:#f8fafc; letter-spacing:0.08em; font-size:0.92rem; word-break:break-word; }
-    .photo-wrap { margin:14px 0; border:1px solid var(--border); background:var(--bg); padding:10px; }
-    .photo-caption { font-size:0.75rem; color:var(--muted); margin-top:8px; letter-spacing:0.06em; }
-    canvas { display:block; width:100%; height:auto; border:1px solid #17202e; }
-    .row { display:flex; gap:8px; margin-top:12px; }
-    input, button.action { background:var(--bg); color:var(--text); border:1px solid var(--border); padding:11px 13px; font-family:inherit; font-size:0.92rem; }
-    input { flex:1; min-width:0; }
-    button.action { cursor:pointer; border-color:#2b3a52; background:var(--panel-2); font-weight:700; }
-    .hint-btn { margin-top:10px; font-size:0.82rem; color:var(--muted); background:transparent; border:1px solid var(--border); padding:7px 11px; cursor:pointer; font-family:inherit; }
-    .hint-box { display:none; margin-top:10px; padding:10px 12px; background:var(--bg); border-left:2px solid var(--accent); color:#cbd5e1; font-size:0.88rem; line-height:1.5; }
-    .msg { margin-top:9px; min-height:1.2em; font-size:0.88rem; color:var(--err); }
-    .stage { display:none; margin-top:20px; padding-top:18px; border-top:1px solid var(--border); }
-    .final-badge { display:inline-block; margin-top:10px; padding:10px 14px; background:rgba(34,197,94,0.1); border:1px solid var(--ok); color:#86efac; font-weight:700; letter-spacing:0.08em; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>3301 // ARCHIVE</title>
+<style>
+:root{
+  --bg:#000000;
+  --surface:#070707;
+  --line:#242424;
+  --fg:#dcdcdc;
+  --muted:#787878;
+  --bright:#ffffff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  background:var(--bg);
+  color:var(--fg);
+  font-family:"IBM Plex Mono","Fira Code","Courier New",monospace;
+  font-size:14px;
+  line-height:1.65;
+  min-height:100vh;
+}
+.wrap{
+  max-width:780px;
+  margin:0 auto;
+  padding:32px 18px 72px;
+}
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid var(--line);
+  padding-bottom:14px;
+  margin-bottom:24px;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.brand{
+  letter-spacing:0.22em;
+  font-size:13px;
+  color:var(--bright);
+}
+.meta{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  font-size:12px;
+  color:var(--muted);
+}
+.panel{
+  background:var(--surface);
+  border:1px solid var(--line);
+  padding:22px;
+}
+.stage-id{
+  font-size:11px;
+  letter-spacing:0.2em;
+  color:var(--muted);
+  margin-bottom:10px;
+}
+.title{
+  font-size:16px;
+  color:var(--bright);
+  margin-bottom:14px;
+  font-weight:600;
+}
+.prompt{
+  color:var(--fg);
+  white-space:pre-wrap;
+  margin-bottom:18px;
+}
+.dl{
+  display:inline-block;
+  margin-bottom:16px;
+  padding:8px 12px;
+  border:1px solid var(--line);
+  color:var(--bright);
+  text-decoration:none;
+  font-size:12px;
+  letter-spacing:0.08em;
+}
+.dl:hover{border-color:var(--bright)}
+.row{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+input{
+  flex:1 1 220px;
+  background:#020202;
+  color:var(--bright);
+  border:1px solid var(--line);
+  padding:10px 12px;
+  font-family:inherit;
+  font-size:13px;
+  outline:none;
+}
+input:focus{border-color:var(--bright)}
+button{
+  background:#0b0b0b;
+  color:var(--fg);
+  border:1px solid var(--line);
+  padding:10px 16px;
+  font-family:inherit;
+  font-size:12px;
+  letter-spacing:0.12em;
+  cursor:pointer;
+}
+button:hover{
+  color:var(--bright);
+  border-color:var(--bright);
+}
+.status{
+  margin-top:14px;
+  min-height:20px;
+  font-size:12px;
+  color:var(--muted);
+}
+.status.ok{color:var(--bright)}
+.nav{
+  display:flex;
+  justify-content:space-between;
+  margin-top:16px;
+  gap:10px;
+}
+.done-box{
+  border:1px solid var(--line);
+  background:var(--surface);
+  padding:28px 22px;
+  margin-top:20px;
+}
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="topbar"><span>ПРОГРЕСС: <span id="progressText" class="status-pill">0 / 4</span></span><button id="resetBtn" class="reset-btn" type="button">СБРОС</button></div>
-    <div class="box">
-<div id="cicadaSimple" style="margin:16px 0;padding:18px;border:1px solid #262014;border-radius:10px;background:#040406;text-align:center;"><div style="font-size:0.75rem;letter-spacing:0.22em;color:#d4a853;">3301 // CICADA</div></div>
-
-      <h1>СИГНАЛ // 01</h1>
-      <p>Канал связи открыт. Введи стартовый ключ, чтобы расшифровать следующий узел.</p>
-      <button id="hintBtn1" class="hint-btn" type="button">Подсказка</button><div id="hintBox1" class="hint-box"></div>
-      <div class="row"><input id="key1" type="text" placeholder="Введи ключ..." autocomplete="off" /><button id="go1" class="action" type="button">ОК</button></div>
-      <div id="msg1" class="msg"></div>
-
-      <div id="stage2" class="stage">
-        <h1>СИГНАЛ // 02</h1>
-        <p>Изучи фото-улику и перехват. Переведи HEX в буквы, затем сдвинь каждую букву на 3 шага назад по латинскому алфавиту.</p>
-        <div class="photo-wrap"><canvas id="clueCanvas" width="840" height="210"></canvas><div class="photo-caption">ФОТО-УЛИКА // КАДР_3301.RAW</div></div>
-        <div class="code-line">7A 72 6F 69</div>
-        <button id="hintBtn2" class="hint-btn" type="button">Подсказка</button><div id="hintBox2" class="hint-box"></div>
-        <div class="row"><input id="key2" type="text" placeholder="Ответ на СИГНАЛ // 02..." autocomplete="off" /><button id="go2" class="action" type="button">ОК</button></div>
-        <div id="msg2" class="msg"></div>
-
-        <div id="stage3" class="stage">
-          <h1>СИГНАЛ // 03</h1>
-          <p>Перехвачен импульс Морзе. Пробелы разделяют буквы.</p>
-          <div class="code-line">-.-. .. .--. .... . .-.</div>
-          <button id="hintBtn3" class="hint-btn" type="button">Подсказка</button><div id="hintBox3" class="hint-box"></div>
-          <div class="row"><input id="key3" type="text" placeholder="Ответ на СИГНАЛ // 03..." autocomplete="off" /><button id="go3" class="action" type="button">ОК</button></div>
-          <div id="msg3" class="msg"></div>
-
-          <div id="stage4" class="stage">
-            <h1>СИГНАЛ // 04 — ФИНАЛЬНЫЙ БАРЬЕР</h1>
-            <p>Последний перехват пришёл в двоичном коде (ASCII Binary). Расшифруй 4 буквы.</p>
-            <div class="code-line">01100101 01100011 01101000 01101111</div>
-            <button id="hintBtn4" class="hint-btn" type="button">Подсказка</button><div id="hintBox4" class="hint-box"></div>
-            <div class="row"><input id="key4" type="text" placeholder="Ответ на СИГНАЛ // 04..." autocomplete="off" /><button id="go4" class="action" type="button">ОК</button></div>
-            <div id="msg4" class="msg"></div>
-
-            <div id="finalStage" class="stage">
-              <h1>ДОСТУП ПОЛУЧЕН // 3301</h1>
-              <p>Все четыре узла пройдены. Напиши свой личный код в комментариях под видео в TikTok:</p>
-              <div id="finalBadge" class="final-badge">3301-ECHO-000</div>
-            </div>
-          </div>
-        </div>
-      </div>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">3301 // PROTOCOL</div>
+    <div class="meta">
+      <span id="prog">00 / 20</span>
+      <button id="resetBtn" type="button">RESET</button>
     </div>
   </div>
-  <script>
-    const STORAGE_KEY = "cicada_quest_stage_v2", ID_KEY = "cicada_quest_player_id";
-    let playerId = localStorage.getItem(ID_KEY);
-    if (!playerId) { playerId = String(Math.floor(100 + Math.random() * 900)); try { localStorage.setItem(ID_KEY, playerId); } catch (e) {} }
-    document.getElementById("finalBadge").textContent = `3301-ECHO-${playerId}`;
 
-    const c = document.getElementById("clueCanvas"), ctx = c.getContext("2d");
-    ctx.fillStyle = "#06080c"; ctx.fillRect(0, 0, c.width, c.height);
-    ctx.strokeStyle = "rgba(212, 168, 83, 0.16)";
-    for (let x = 0; x < c.width; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, c.height); ctx.stroke(); }
-    for (let y = 0; y < c.height; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(c.width, y); ctx.stroke(); }
-    ctx.fillStyle = "#f8fafc"; ctx.font = "bold 20px monospace"; ctx.textAlign = "center";
-    ctx.fillText("SHIFT: -3  |  HEX -> ASCII", c.width / 2, c.height / 2 + 6);
+  <div class="panel" id="stageBox">
+    <div class="stage-id" id="stageNum">NODE 01</div>
+    <div class="title" id="stageTitle"></div>
+    <div class="prompt" id="stagePrompt"></div>
+    <div id="extraArea"></div>
+    <div class="row">
+      <input id="ansInput" type="text" autocomplete="off" spellcheck="false" placeholder="KEY">
+      <button id="subBtn" type="button">VERIFY</button>
+    </div>
+    <div class="status" id="statusMsg"></div>
+  </div>
 
-    function setupHints(btnId, boxId, hints) {
-      const btn = document.getElementById(btnId), box = document.getElementById(boxId);
-      let step = 0;
-      btn.addEventListener("click", () => { step++; box.style.display = "block"; box.textContent = hints[Math.min(step - 1, hints.length - 1)]; });
+  <div class="nav">
+    <button id="prevBtn" type="button">PREV</button>
+    <button id="nextBtn" type="button">NEXT</button>
+  </div>
+
+  <div class="done-box" id="finalBox" style="display:none">
+    <div class="stage-id">COMPLETE</div>
+    <div class="title">ALL 20 NODES SOLVED</div>
+    <div class="prompt">FINAL SIGNATURE: 3301-PRIMES-AND-SHADOWS</div>
+  </div>
+</div>
+
+<script>
+const STAGES = [
+  {
+    t: "ROT13 & PRIME INDEX",
+    p: "Decode ROT13:\n\nP V P N Q N - G U E V E G L - G U E R R\n\nTake the 4th prime number and write the decoded phrase followed by '-' and that prime.",
+    check: v => v.replace(/\s+/g,"").toUpperCase() === "CICADA-THREE-THREE-7"
+  },
+  {
+    t: "BINARY TO OCTAL",
+    p: "Convert binary to octal:\n\n110100101₂\n\nAnswer in octal digits only.",
+    check: v => v.trim() === (0b110100101).toString(8)
+  },
+  {
+    t: "MODULAR CHAIN",
+    p: "x₀ = 7. For n ≥ 1: xₙ = (3·xₙ₋₁ + 5) mod 97.\nFind x₄.",
+    check: v => {
+      let x = 7;
+      for (let i = 0; i < 4; i++) x = (3 * x + 5) % 97;
+      return v.trim() === String(x);
     }
-    setupHints("hintBtn1", "hintBox1", ["Подсказка 1: насекомое из загадки 3301.", "Подсказка 2: 6 букв на «c».", "Подсказка 3: cicada."]);
-    setupHints("hintBtn2", "hintBox2", ["Подсказка 1: пара HEX = символ ASCII.", "Подсказка 2: 7A 72 6F 69 -> zroi, сдвинь z на 3 назад.", "Подсказка 3: wolf."]);
-    setupHints("hintBtn3", "hintBox3", ["Подсказка 1: точка — короткий, тире — длинный.", "Подсказка 2: -.-. = C, .. = I.", "Подсказка 3: cipher."]);
-    setupHints("hintBtn4", "hintBox4", ["Подсказка 1: по 8 бит на букву.", "Подсказка 2: 01100101 = e, 01100011 = c.", "Подсказка 3: echo."]);
-
-    const progressText = document.getElementById("progressText");
-    function applyState(n) {
-      progressText.textContent = `${n} / 4`;
-      if (n >= 1) { key1.value = "cicada"; msg1.style.color = "#22c55e"; msg1.textContent = "Верно."; stage2.style.display = "block"; }
-      if (n >= 2) { key2.value = "wolf"; msg2.style.color = "#22c55e"; msg2.textContent = "Ключ принят."; stage3.style.display = "block"; }
-      if (n >= 3) { key3.value = "cipher"; msg3.style.color = "#22c55e"; msg3.textContent = "Доступ открыт."; stage4.style.display = "block"; }
-      if (n >= 4) { key4.value = "echo"; msg4.style.color = "#22c55e"; msg4.textContent = "Сигнал расшифрован."; finalStage.style.display = "block"; }
+  },
+  {
+    t: "HEX STREAM",
+    p: "Decode ASCII from hex:\n\n43 49 43 41 44 41 5f 33 33 30 31",
+    check: v => v.trim().toUpperCase() === "CICADA_3301"
+  },
+  {
+    t: "PRIME GAP SUM",
+    p: "Consider prime numbers strictly between 50 and 100.\nSum the gaps between consecutive primes in this range.\n\nExample: for 2, 3, 7 gaps are (3-2) + (7-3) = 5.",
+    check: v => {
+      const ps = [];
+      for (let n = 51; n < 100; n++) {
+        let ok = true;
+        for (let d = 2; d * d <= n; d++) if (n % d === 0) { ok = false; break; }
+        if (ok) ps.push(n);
+      }
+      let sum = 0;
+      for (let i = 1; i < ps.length; i++) sum += ps[i] - ps[i - 1];
+      return v.trim() === String(sum);
     }
-    function saveState(n) { try { localStorage.setItem(STORAGE_KEY, String(n)); } catch (e) {} applyState(n); }
+  },
+  {
+    t: "BASE64 PAYLOAD",
+    p: "Decode Base64:\n\nSUNBREFfT0ZUX1RIRV9SRUFM",
+    check: v => v.trim() === "ICADA_OFT_THE_REAL"
+  },
+  {
+    t: "DUCK IN THE IMAGE",
+    p: "Download clue.bmp and inspect the raw file bytes/tail.\nEnter the exact key hidden after the bitmap data.",
+    duck: true,
+    check: v => v.trim().toUpperCase() === "0X3301-CROW"
+  },
+  {
+    t: "VIGENERE KEY: PRIME",
+    p: "Decrypt Vigenère cipher with key PRIME (A=0..Z=25, letters only):\n\nS X P T P R V W K J",
+    check: v => {
+      const c = "SXPTPRVWKJ", k = "PRIME";
+      let out = "";
+      for (let i = 0; i < c.length; i++) {
+        const cv = c.charCodeAt(i) - 65;
+        const kv = k.charCodeAt(i % k.length) - 65;
+        out += String.fromCharCode(((cv - kv + 26) % 26) + 65);
+      }
+      return v.trim().toUpperCase() === out;
+    }
+  },
+  {
+    t: "BASE36 CONVERSION",
+    p: "Convert decimal 1894021 to base-36 (uppercase).",
+    check: v => v.trim().toUpperCase() === (1894021).toString(36).toUpperCase()
+  },
+  {
+    t: "FIBONACCI MODULO",
+    p: "F₁ = 1, F₂ = 1, Fₙ = Fₙ₋₁ + Fₙ₋₂.\nFind F₁₈ mod 1009.",
+    check: v => {
+      let a = 1, b = 1;
+      for (let i = 3; i <= 18; i++) { const c = a + b; a = b; b = c; }
+      return v.trim() === String(b % 1009);
+    }
+  },
+  {
+    t: "MORSE SEQUENCE",
+    p: "Decode Morse (words separated by ' / '):\n\n-.-. .. -.-. .- -.. .- / ...-- ...-- ----- .----",
+    check: v => v.trim().toUpperCase() === "CICADA 3301"
+  },
+  {
+    t: "BITWISE SHIFT",
+    p: "Compute ((1337 << 3) ^ 4096) & 65535 in decimal.",
+    check: v => v.trim() === String(((1337 << 3) ^ 4096) & 65535)
+  },
+  {
+    t: "ATBASH & REVERSE",
+    p: "Reverse the string, then apply Atbash (A↔Z, B↔Y...):\n\nZOLG",
+    check: v => {
+      const rev = "ZOLG".split("").reverse().join("");
+      const atb = rev.split("").map(ch => String.fromCharCode(155 - ch.charCodeAt(0))).join("");
+      return v.trim().toUpperCase() === atb;
+    }
+  },
+  {
+    t: "SUM OF FIRST 15 PRIMES",
+    p: "Calculate the sum of the first 15 prime numbers (2, 3, 5, ...).",
+    check: v => {
+      const ps = [];
+      for (let n = 2; ps.length < 15; n++) {
+        let ok = true;
+        for (let d = 2; d * d <= n; d++) if (n % d === 0) { ok = false; break; }
+        if (ok) ps.push(n);
+      }
+      return v.trim() === String(ps.reduce((a, b) => a + b, 0));
+    }
+  },
+  {
+    t: "XOR BYTE STREAM",
+    p: "XOR each hex byte with 0x5A and decode ASCII:\n\n19 13 19 1B 1E 1B 05 69 69 6A 6B",
+    check: v => {
+      const bytes = [0x19,0x13,0x19,0x1B,0x1E,0x1B,0x05,0x69,0x69,0x6A,0x6B];
+      const out = bytes.map(b => String.fromCharCode(b ^ 0x5A)).join("");
+      return v.trim().toUpperCase() === out;
+    }
+  },
+  {
+    t: "COORDINATE CHECKSUM",
+    p: "Lat: 51.5074, Lon: -0.1278.\nTake |round(Lat * 10000)| + |round(Lon * 10000)|.",
+    check: v => v.trim() === String(Math.abs(Math.round(51.5074 * 10000)) + Math.abs(Math.round(-0.1278 * 10000)))
+  },
+  {
+    t: "CAESAR SHIFT -7",
+    p: "Shift each letter back by 7 positions (wrap A..Z):\n\nJ P J H K H",
+    check: v => {
+      const s = "JPJHKH";
+      const out = s.split("").map(ch => String.fromCharCode(((ch.charCodeAt(0) - 65 - 7 + 26) % 26) + 65)).join("");
+      return v.trim().toUpperCase() === out;
+    }
+  },
+  {
+    t: "POWER TOWER MOD",
+    p: "Compute (7 ** 5) mod 101.",
+    check: v => {
+      let r = 1;
+      for (let i = 0; i < 5; i++) r = (r * 7) % 101;
+      return v.trim() === String(r);
+    }
+  },
+  {
+    t: "ASCII SUM",
+    p: "Sum the ASCII decimal codes of characters in:\n\nCICADA3301",
+    check: v => v.trim() === String("CICADA3301".split("").reduce((a, c) => a + c.charCodeAt(0), 0))
+  },
+  {
+    t: "FINAL KEY SYNTHESIS",
+    p: "Combine the 1st prime (2), the duck hex prefix (3301), and 'END' in format:\n\n2-3301-END",
+    check: v => v.trim().toUpperCase() === "2-3301-END"
+  }
+];
 
-    go1.addEventListener("click", () => key1.value.trim().toLowerCase() === "cicada" ? saveState(1) : (msg1.textContent = "Неверно."));
-    go2.addEventListener("click", () => key2.value.trim().toLowerCase() === "wolf" ? saveState(2) : (msg2.textContent = "Не тот сигнал."));
-    go3.addEventListener("click", () => key3.value.trim().toLowerCase() === "cipher" ? saveState(3) : (msg3.textContent = "Ошибка декодирования."));
-    go4.addEventListener("click", () => key4.value.trim().toLowerCase() === "echo" ? saveState(4) : (msg4.textContent = "Сигнал повреждён."));
+const KEY_SOLVED = "cicada_20_solved_v1";
+const KEY_CUR = "cicada_20_cur_v1";
 
-    resetBtn.addEventListener("click", () => { try { localStorage.removeItem(STORAGE_KEY); } catch (e) {} location.reload(); });
-    const saved = Number(localStorage.getItem(STORAGE_KEY) || "0");
-    if (saved > 0) applyState(saved);
-  </script>
-<style>@keyframes popIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}.stage{animation:popIn .45s var(--ease)}h1::before{content:'◈ ';color:var(--accent)}</style><style id=p12>body{background:#030305!important;color:#e8c574!important;font-family:"Press Start 2P",monospace!important}input,button{background:#09090d!important;color:#f6d37a!important;border:1px solid #6b5222!important;font-family:"Press Start 2P",monospace!important}</style><div id="s4n" style="margin-top:16px;padding:14px;border:1px solid #4a3714;background:#050508"><div style="color:#f6d37a;margin-bottom:8px">STAGE 04 // PRIME CODE</div><div style="color:#d4a853;margin-bottom:8px">2, 3, 5, 7, 11, 13, 17, 19, [ ? ]</div><input id="n4" type="text" placeholder="NUMBER" style="padding:6px 8px;width:130px;margin-right:6px"><button id="b4" type="button" style="padding:6px 10px">OK</button><div id="m4" style="margin-top:8px;font-size:10px;color:#f6d37a"></div></div><script>(function(){var i=document.getElementById("n4");var b=document.getElementById("b4");var m=document.getElementById("m4");if(!i||!b||!m)return;b.onclick=function(){if(i.value.trim()==="23"){m.textContent="ACCESS GRANTED // 23";}else{m.textContent="DENIED // NEXT PRIME AFTER 19";}};})();</script><div id=duckBox style="margin:16px 0;padding:14px;border:1px solid #d4a853;background:#050508"><div style="color:#f6d37a;margin-bottom:8px">SIGNAL // DUCK FILE</div><a href="clue.bmp" download style="display:inline-block;margin-bottom:10px;color:#f6d37a">DOWNLOAD CLUE.BMP</a><br><input id=dk placeholder="CODE" style="padding:6px;width:150px"><button id=db type=button style="margin-left:6px;padding:6px 10px">OK</button><div id=dm style="margin-top:8px;color:#f6d37a"></div></div><script>document.getElementById("db").onclick=function(){var v=document.getElementById("dk").value.trim().toUpperCase();document.getElementById("dm").textContent=v==="3301-DUCK"?"ACCESS GRANTED":"CHECK INSIDE CLUE.BMP";};</script></body>
+let solved = JSON.parse(localStorage.getItem(KEY_SOLVED) || "[]");
+let cur = Number(localStorage.getItem(KEY_CUR) || "0");
+if (isNaN(cur) || cur < 0 || cur >= STAGES.length) cur = 0;
+
+const stageNum = document.getElementById("stageNum");
+const stageTitle = document.getElementById("stageTitle");
+const stagePrompt = document.getElementById("stagePrompt");
+const extraArea = document.getElementById("extraArea");
+const ansInput = document.getElementById("ansInput");
+const subBtn = document.getElementById("subBtn");
+const statusMsg = document.getElementById("statusMsg");
+const progEl = document.getElementById("prog");
+const resetBtn = document.getElementById("resetBtn");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const finalBox = document.getElementById("finalBox");
+
+function save() {
+  localStorage.setItem(KEY_SOLVED, JSON.stringify(solved));
+  localStorage.setItem(KEY_CUR, String(cur));
+}
+
+function render() {
+  const s = STAGES[cur];
+  const pad = String(cur + 1).padStart(2, "0");
+  stageNum.textContent = "NODE " + pad + " / 20";
+  stageTitle.textContent = s.t;
+  stagePrompt.textContent = s.p;
+  extraArea.innerHTML = s.duck ? '<a class="dl" href="clue.bmp" download="clue.bmp">DOWNLOAD CLUE.BMP</a>' : "";
+  ansInput.value = "";
+  statusMsg.className = "status";
+  statusMsg.textContent = solved.includes(cur) ? "VERIFIED" : "";
+  progEl.textContent = String(solved.length).padStart(2, "0") + " / 20";
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === STAGES.length - 1;
+  finalBox.style.display = solved.length === STAGES.length ? "block" : "none";
+  save();
+}
+
+function verify() {
+  const s = STAGES[cur];
+  const val = ansInput.value;
+  if (!val.trim()) {
+    statusMsg.className = "status";
+    statusMsg.textContent = "EMPTY INPUT";
+    return;
+  }
+  if (s.check(val)) {
+    if (!solved.includes(cur)) solved.push(cur);
+    statusMsg.className = "status ok";
+    statusMsg.textContent = "ACCEPTED";
+    save();
+    progEl.textContent = String(solved.length).padStart(2, "0") + " / 20";
+    if (solved.length === STAGES.length) {
+      finalBox.style.display = "block";
+    } else if (cur < STAGES.length - 1) {
+      cur += 1;
+      setTimeout(render, 220);
+    }
+  } else {
+    statusMsg.className = "status";
+    statusMsg.textContent = "REJECTED";
+  }
+}
+
+subBtn.addEventListener("click", verify);
+ansInput.addEventListener("keydown", e => { if (e.key === "Enter") verify(); });
+prevBtn.addEventListener("click", () => { if (cur > 0) { cur--; render(); } });
+nextBtn.addEventListener("click", () => { if (cur < STAGES.length - 1) { cur++; render(); } });
+resetBtn.addEventListener("click", () => {
+  solved = [];
+  cur = 0;
+  localStorage.removeItem(KEY_SOLVED);
+  localStorage.removeItem(KEY_CUR);
+  render();
+});
+
+render();
+</script>
+</body>
 </html>
