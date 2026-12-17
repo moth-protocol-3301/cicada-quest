@@ -8,7 +8,7 @@
     :root { --bg:#07090d; --panel:#0e1219; --panel-2:#131923; --border:#1e293b; --text:#e2e8f0; --muted:#64748b; --accent:#38bdf8; --ok:#22c55e; --err:#ef4444; }
     * { box-sizing:border-box; }
     body { margin:0; min-height:100vh; display:grid; place-items:center; background:radial-gradient(circle at 50% 0%, rgba(56,189,248,0.08), transparent 55%), var(--bg); color:var(--text); font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; padding:18px; }
-    .wrap { max-width:640px; width:100%; }
+    .wrap { max-width:920px; width:100%; }
     .topbar { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 14px; border:1px solid var(--border); border-bottom:none; background:var(--panel-2); font-size:0.8rem; color:var(--muted); }
     .status-pill { color:var(--accent); font-weight:700; }
     .reset-btn { background:transparent; border:1px solid var(--border); color:var(--muted); padding:4px 10px; font-size:0.75rem; cursor:pointer; font-family:inherit; }
@@ -34,7 +34,7 @@
   <div class="wrap">
     <div class="topbar"><span>ПРОГРЕСС: <span id="progressText" class="status-pill">0 / 4</span></span><button id="resetBtn" class="reset-btn" type="button">СБРОС</button></div>
     <div class="box">
-<div id="wingBox" style="margin-bottom:16px;padding:10px;border:1px solid #262118;border-radius:8px;background:#050507;box-shadow:inset 0 0 40px rgba(0,0,0,0.85);"><canvas id="pixelWings" width="520" height="220" style="display:block;width:100%;height:auto;border-radius:5px;background:#040406;"></canvas></div><script>(function(){const c=document.getElementById("pixelWings");if(!c)return;const ctx=c.getContext("2d");const W=c.width,H=c.height,cx=W*0.5,cy=H*0.54;let t=0;const glyphs="013301◈░▒▓";function draw(){t+=0.035;ctx.fillStyle="#040406";ctx.fillRect(0,0,W,H);const flap=Math.sin(t)*0.16;for(let side of[-1,1]){for(let i=0;i<260;i++){const a=(i/260)*Math.PI*0.92-0.25;const r=(25+(i%29)*5.2)*(0.94+0.06*Math.sin(t*1.4+i));const x=cx+side*Math.cos(a)*r;const y=cy-Math.sin(a+flap)*r*0.58+(i%7)*1.4;const alpha=Math.max(0.08,0.68-(r/185)*0.55);ctx.fillStyle=`rgba(218,165,68,${alpha.toFixed(2)})`;ctx.fillRect(Math.round(x/3)*3,Math.round(y/3)*3,2,2);}}ctx.fillStyle="rgba(235,225,205,0.28)";ctx.font="10px monospace";for(let k=0;k<18;k++){const gx=((k*73+t*18)%W);const gy=((k*37+Math.sin(t+k)*12+H)%H);ctx.fillText(glyphs[k%glyphs.length],gx,gy);}ctx.fillStyle="rgba(4,4,6,0.22)";for(let y=0;y<H;y+=4)ctx.fillRect(0,y,W,1);requestAnimationFrame(draw);}draw();})();</script>
+<div id="wingBox" style="margin-bottom:16px;padding:10px;border:1px solid #262118;border-radius:8px;background:#050507;box-shadow:inset 0 0 40px rgba(0,0,0,0.85);"><canvas id="pixelWings" width="840" height="270" style="display:block;width:100%;height:auto;border-radius:5px;background:#040406;"></canvas></div><script>(function(){const c=document.getElementById("pixelWings");if(!c)return;const ctx=c.getContext("2d");const W=c.width,H=c.height,cx=W*0.5,cy=H*0.54;let t=0;const glyphs="013301◈░▒▓";function draw(){t+=0.035;ctx.fillStyle="#040406";ctx.fillRect(0,0,W,H);const flap=Math.sin(t)*0.16;for(let side of[-1,1]){for(let i=0;i<260;i++){const a=(i/260)*Math.PI*0.92-0.25;const r=(25+(i%29)*5.2)*(0.94+0.06*Math.sin(t*1.4+i));const x=cx+side*Math.cos(a)*r;const y=cy-Math.sin(a+flap)*r*0.58+(i%7)*1.4;const alpha=Math.max(0.08,0.68-(r/185)*0.55);ctx.fillStyle=`rgba(218,165,68,${alpha.toFixed(2)})`;ctx.fillRect(Math.round(x/3)*3,Math.round(y/3)*3,2,2);}}ctx.fillStyle="rgba(235,225,205,0.28)";ctx.font="10px monospace";for(let k=0;k<18;k++){const gx=((k*73+t*18)%W);const gy=((k*37+Math.sin(t+k)*12+H)%H);ctx.fillText(glyphs[k%glyphs.length],gx,gy);}ctx.fillStyle="rgba(4,4,6,0.22)";for(let y=0;y<H;y+=4)ctx.fillRect(0,y,W,1);requestAnimationFrame(draw);}draw();})();</script>
 
       <h1>СИГНАЛ // 01</h1>
       <p>Канал связи открыт. Введи стартовый ключ, чтобы расшифровать следующий узел.</p>
@@ -45,7 +45,7 @@
       <div id="stage2" class="stage">
         <h1>СИГНАЛ // 02</h1>
         <p>Изучи фото-улику и перехват. Переведи HEX в буквы, затем сдвинь каждую букву на 3 шага назад по латинскому алфавиту.</p>
-        <div class="photo-wrap"><canvas id="clueCanvas" width="560" height="190"></canvas><div class="photo-caption">ФОТО-УЛИКА // КАДР_3301.RAW</div></div>
+        <div class="photo-wrap"><canvas id="clueCanvas" width="840" height="210"></canvas><div class="photo-caption">ФОТО-УЛИКА // КАДР_3301.RAW</div></div>
         <div class="code-line">7A 72 6F 69</div>
         <button id="hintBtn2" class="hint-btn" type="button">Подсказка</button><div id="hintBox2" class="hint-box"></div>
         <div class="row"><input id="key2" type="text" placeholder="Ответ на СИГНАЛ // 02..." autocomplete="off" /><button id="go2" class="action" type="button">ОК</button></div>
