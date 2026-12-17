@@ -3,147 +3,120 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3301 // Узел 01</title>
+  <title>3301 // СИГНАЛ</title>
   <style>
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0b0c0e; color: #e6e8eb; font-family: monospace; padding: 20px; }
-    .box { max-width: 600px; width: 100%; border: 1px solid #262a33; padding: 24px; background: #111318; }
-    h1 { font-size: 1.1rem; letter-spacing: 0.15em; color: #94a3b8; margin-top: 0; }
-    p { line-height: 1.6; }
-    .code-line { background: #0b0c0e; border: 1px dashed #334155; padding: 10px 12px; margin: 12px 0; color: #cbd5e1; letter-spacing: 0.08em; }
-    .row { display: flex; gap: 8px; margin-top: 14px; }
-    input, button { background: #0b0c0e; color: #e6e8eb; border: 1px solid #262a33; padding: 10px 12px; font-family: monospace; }
-    input { flex: 1; }
-    button { cursor: pointer; }
-    .hint-btn { margin-top: 10px; font-size: 0.85rem; color: #94a3b8; }
-    .hint-box { display: none; margin-top: 10px; padding: 10px 12px; background: #0b0c0e; border-left: 2px solid #94a3b8; color: #cbd5e1; font-size: 0.9rem; }
-    #msg, #msg2, #msg3 { margin-top: 10px; min-height: 1.2em; color: #f87171; }
-    #next, #next3, #finalBox { display: none; margin-top: 18px; padding-top: 16px; border-top: 1px solid #262a33; }
+    :root { --bg:#07090d; --panel:#0e1219; --panel-2:#131923; --border:#1e293b; --text:#e2e8f0; --muted:#64748b; --accent:#38bdf8; --ok:#22c55e; --err:#ef4444; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; background:radial-gradient(circle at 50% 0%, rgba(56,189,248,0.08), transparent 55%), var(--bg); color:var(--text); font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; padding:18px; }
+    .wrap { max-width:640px; width:100%; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 14px; border:1px solid var(--border); border-bottom:none; background:var(--panel-2); font-size:0.8rem; color:var(--muted); }
+    .status-pill { color:var(--accent); font-weight:700; }
+    .reset-btn { background:transparent; border:1px solid var(--border); color:var(--muted); padding:4px 10px; font-size:0.75rem; cursor:pointer; font-family:inherit; }
+    .box { border:1px solid var(--border); padding:22px; background:var(--panel); box-shadow:0 20px 50px rgba(0,0,0,0.55); }
+    h1 { font-size:1.05rem; letter-spacing:0.16em; color:var(--accent); margin:0 0 8px 0; text-transform:uppercase; }
+    p { line-height:1.6; margin:8px 0; color:#cbd5e1; font-size:0.94rem; }
+    .code-line { background:var(--bg); border:1px dashed #334155; padding:12px 14px; margin:12px 0; color:#f8fafc; letter-spacing:0.08em; font-size:0.92rem; word-break:break-word; }
+    .photo-wrap { margin:14px 0; border:1px solid var(--border); background:var(--bg); padding:10px; }
+    .photo-caption { font-size:0.75rem; color:var(--muted); margin-top:8px; letter-spacing:0.06em; }
+    canvas { display:block; width:100%; height:auto; border:1px solid #17202e; }
+    .row { display:flex; gap:8px; margin-top:12px; }
+    input, button.action { background:var(--bg); color:var(--text); border:1px solid var(--border); padding:11px 13px; font-family:inherit; font-size:0.92rem; }
+    input { flex:1; min-width:0; }
+    button.action { cursor:pointer; border-color:#2b3a52; background:var(--panel-2); font-weight:700; }
+    .hint-btn { margin-top:10px; font-size:0.82rem; color:var(--muted); background:transparent; border:1px solid var(--border); padding:7px 11px; cursor:pointer; font-family:inherit; }
+    .hint-box { display:none; margin-top:10px; padding:10px 12px; background:var(--bg); border-left:2px solid var(--accent); color:#cbd5e1; font-size:0.88rem; line-height:1.5; }
+    .msg { margin-top:9px; min-height:1.2em; font-size:0.88rem; color:var(--err); }
+    .stage { display:none; margin-top:20px; padding-top:18px; border-top:1px solid var(--border); }
+    .final-badge { display:inline-block; margin-top:10px; padding:10px 14px; background:rgba(34,197,94,0.1); border:1px solid var(--ok); color:#86efac; font-weight:700; letter-spacing:0.08em; }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h1>СИГНАЛ // 01</h1>
-    <p>Первый слой открыт. Введи ключ, чтобы открыть следующий этап.</p>
+  <div class="wrap">
+    <div class="topbar"><span>ПРОГРЕСС: <span id="progressText" class="status-pill">0 / 4</span></span><button id="resetBtn" class="reset-btn" type="button">СБРОС</button></div>
+    <div class="box">
+      <h1>СИГНАЛ // 01</h1>
+      <p>Канал связи открыт. Введи стартовый ключ, чтобы расшифровать следующий узел.</p>
+      <button id="hintBtn1" class="hint-btn" type="button">Подсказка</button><div id="hintBox1" class="hint-box"></div>
+      <div class="row"><input id="key1" type="text" placeholder="Введи ключ..." autocomplete="off" /><button id="go1" class="action" type="button">ОК</button></div>
+      <div id="msg1" class="msg"></div>
 
-    <button id="hintBtn1" class="hint-btn" type="button">Подсказка</button>
-    <div id="hintBox1" class="hint-box"></div>
+      <div id="stage2" class="stage">
+        <h1>СИГНАЛ // 02</h1>
+        <p>Изучи фото-улику и перехват. Переведи HEX в буквы, затем сдвинь каждую букву на 3 шага назад по латинскому алфавиту.</p>
+        <div class="photo-wrap"><canvas id="clueCanvas" width="560" height="190"></canvas><div class="photo-caption">ФОТО-УЛИКА // КАДР_3301.RAW</div></div>
+        <div class="code-line">7A 72 6F 69</div>
+        <button id="hintBtn2" class="hint-btn" type="button">Подсказка</button><div id="hintBox2" class="hint-box"></div>
+        <div class="row"><input id="key2" type="text" placeholder="Ответ на СИГНАЛ // 02..." autocomplete="off" /><button id="go2" class="action" type="button">ОК</button></div>
+        <div id="msg2" class="msg"></div>
 
-    <div class="row">
-      <input id="key" type="text" placeholder="Введи ключ..." autocomplete="off" />
-      <button id="go" type="button">ОК</button>
-    </div>
-    <div id="msg"></div>
+        <div id="stage3" class="stage">
+          <h1>СИГНАЛ // 03</h1>
+          <p>Перехвачен импульс Морзе. Пробелы разделяют буквы.</p>
+          <div class="code-line">-.-. .. .--. .... . .-.</div>
+          <button id="hintBtn3" class="hint-btn" type="button">Подсказка</button><div id="hintBox3" class="hint-box"></div>
+          <div class="row"><input id="key3" type="text" placeholder="Ответ на СИГНАЛ // 03..." autocomplete="off" /><button id="go3" class="action" type="button">ОК</button></div>
+          <div id="msg3" class="msg"></div>
 
-    <div id="next">
-      <h1>СИГНАЛ // 02</h1>
-      <p>Переведи HEX в буквы, затем сдвинь каждую букву на 3 шага назад по латинскому алфавиту.</p>
-      <div class="code-line">7A 72 6F 69</div>
+          <div id="stage4" class="stage">
+            <h1>СИГНАЛ // 04 — ФИНАЛЬНЫЙ БАРЬЕР</h1>
+            <p>Последний перехват пришёл в двоичном коде (ASCII Binary). Расшифруй 4 буквы.</p>
+            <div class="code-line">01100101 01100011 01101000 01101111</div>
+            <button id="hintBtn4" class="hint-btn" type="button">Подсказка</button><div id="hintBox4" class="hint-box"></div>
+            <div class="row"><input id="key4" type="text" placeholder="Ответ на СИГНАЛ // 04..." autocomplete="off" /><button id="go4" class="action" type="button">ОК</button></div>
+            <div id="msg4" class="msg"></div>
 
-      <button id="hintBtn2" class="hint-btn" type="button">Подсказка</button>
-      <div id="hintBox2" class="hint-box"></div>
-
-      <div class="row">
-        <input id="key2" type="text" placeholder="Ответ на СИГНАЛ // 02..." autocomplete="off" />
-        <button id="go2" type="button">ОК</button>
-      </div>
-      <div id="msg2"></div>
-
-      <div id="next3">
-        <h1>СИГНАЛ // 03</h1>
-        <p>Расшифруй сигнал Морзе (пробелы разделяют буквы).</p>
-        <div class="code-line">-.-. .. .--. .... . .-.</div>
-
-        <button id="hintBtn3" class="hint-btn" type="button">Подсказка</button>
-        <div id="hintBox3" class="hint-box"></div>
-
-        <div class="row">
-          <input id="key3" type="text" placeholder="Ответ на СИГНАЛ // 03..." autocomplete="off" />
-          <button id="go3" type="button">ОК</button>
-        </div>
-        <div id="msg3"></div>
-
-        <div id="finalBox">
-          <h1>СИГНАЛ // ЗАВЕРШЁН</h1>
-          <p>Все три узла пройдены. Какой следующий слой делаем?</p>
+            <div id="finalStage" class="stage">
+              <h1>ДОСТУП ПОЛУЧЕН // 3301</h1>
+              <p>Все четыре узла пройдены. Напиши свой личный код в комментариях под видео в TikTok:</p>
+              <div id="finalBadge" class="final-badge">3301-ECHO-000</div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </div>
-
   <script>
+    const STORAGE_KEY = "cicada_quest_stage_v2", ID_KEY = "cicada_quest_player_id";
+    let playerId = localStorage.getItem(ID_KEY);
+    if (!playerId) { playerId = String(Math.floor(100 + Math.random() * 900)); try { localStorage.setItem(ID_KEY, playerId); } catch (e) {} }
+    document.getElementById("finalBadge").textContent = `3301-ECHO-${playerId}`;
+
+    const c = document.getElementById("clueCanvas"), ctx = c.getContext("2d");
+    ctx.fillStyle = "#06080c"; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.strokeStyle = "rgba(56,189,248,0.15)";
+    for (let x = 0; x < c.width; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, c.height); ctx.stroke(); }
+    for (let y = 0; y < c.height; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(c.width, y); ctx.stroke(); }
+    ctx.fillStyle = "#f8fafc"; ctx.font = "bold 20px monospace"; ctx.textAlign = "center";
+    ctx.fillText("SHIFT: -3  |  HEX -> ASCII", c.width / 2, c.height / 2 + 6);
+
     function setupHints(btnId, boxId, hints) {
-      const btn = document.getElementById(btnId);
-      const box = document.getElementById(boxId);
+      const btn = document.getElementById(btnId), box = document.getElementById(boxId);
       let step = 0;
-      btn.addEventListener("click", () => {
-        step++;
-        box.style.display = "block";
-        box.textContent = hints[Math.min(step - 1, hints.length - 1)];
-      });
+      btn.addEventListener("click", () => { step++; box.style.display = "block"; box.textContent = hints[Math.min(step - 1, hints.length - 1)]; });
     }
+    setupHints("hintBtn1", "hintBox1", ["Подсказка 1: насекомое из загадки 3301.", "Подсказка 2: 6 букв на «c».", "Подсказка 3: cicada."]);
+    setupHints("hintBtn2", "hintBox2", ["Подсказка 1: пара HEX = символ ASCII.", "Подсказка 2: 7A 72 6F 69 -> zroi, сдвинь z на 3 назад.", "Подсказка 3: wolf."]);
+    setupHints("hintBtn3", "hintBox3", ["Подсказка 1: точка — короткий, тире — длинный.", "Подсказка 2: -.-. = C, .. = I.", "Подсказка 3: cipher."]);
+    setupHints("hintBtn4", "hintBox4", ["Подсказка 1: по 8 бит на букву.", "Подсказка 2: 01100101 = e, 01100011 = c.", "Подсказка 3: echo."]);
 
-    setupHints("hintBtn1", "hintBox1", [
-      "Подсказка 1: это название насекомого, связанного с загадкой 3301.",
-      "Подсказка 2: слово из 6 букв на английском, начинается на «c».",
-      "Подсказка 3: ключ — cicada."
-    ]);
-
-    setupHints("hintBtn2", "hintBox2", [
-      "Подсказка 1: каждая пара символов в HEX — это код одной буквы ASCII (61 = a).",
-      "Подсказка 2: 7A 72 6F 69 в тексте даёт «zroi». Сдвинь «z» на 3 назад по кругу (z -> y -> x -> w).",
-      "Подсказка 3: слово из 4 букв — хищник из леса (ответ: wolf)."
-    ]);
-
-    setupHints("hintBtn3", "hintBox3", [
-      "Подсказка 1: точка — короткий сигнал, тире — длинный.",
-      "Подсказка 2: первые две буквы — «-.-.» (C) и «..» (I).",
-      "Подсказка 3: английское слово «шифр» из 6 букв (ответ: cipher)."
-    ]);
-
-    const keyInput = document.getElementById("key");
-    const goBtn = document.getElementById("go");
-    const msg = document.getElementById("msg");
-    const next = document.getElementById("next");
-
-    function check() {
-      if (keyInput.value.trim().toLowerCase() === "cicada") {
-        msg.style.color = "#4ade80"; msg.textContent = "Верно."; next.style.display = "block";
-      } else {
-        msg.style.color = "#f87171"; msg.textContent = "Неверно.";
-      }
+    const progressText = document.getElementById("progressText");
+    function applyState(n) {
+      progressText.textContent = `${n} / 4`;
+      if (n >= 1) { key1.value = "cicada"; msg1.style.color = "#22c55e"; msg1.textContent = "Верно."; stage2.style.display = "block"; }
+      if (n >= 2) { key2.value = "wolf"; msg2.style.color = "#22c55e"; msg2.textContent = "Ключ принят."; stage3.style.display = "block"; }
+      if (n >= 3) { key3.value = "cipher"; msg3.style.color = "#22c55e"; msg3.textContent = "Доступ открыт."; stage4.style.display = "block"; }
+      if (n >= 4) { key4.value = "echo"; msg4.style.color = "#22c55e"; msg4.textContent = "Сигнал расшифрован."; finalStage.style.display = "block"; }
     }
-    goBtn.addEventListener("click", check);
-    keyInput.addEventListener("keydown", (e) => { if (e.key === "Enter") check(); });
+    function saveState(n) { try { localStorage.setItem(STORAGE_KEY, String(n)); } catch (e) {} applyState(n); }
 
-    const key2Input = document.getElementById("key2");
-    const go2Btn = document.getElementById("go2");
-    const msg2 = document.getElementById("msg2");
-    const next3 = document.getElementById("next3");
+    go1.addEventListener("click", () => key1.value.trim().toLowerCase() === "cicada" ? saveState(1) : (msg1.textContent = "Неверно."));
+    go2.addEventListener("click", () => key2.value.trim().toLowerCase() === "wolf" ? saveState(2) : (msg2.textContent = "Не тот сигнал."));
+    go3.addEventListener("click", () => key3.value.trim().toLowerCase() === "cipher" ? saveState(3) : (msg3.textContent = "Ошибка декодирования."));
+    go4.addEventListener("click", () => key4.value.trim().toLowerCase() === "echo" ? saveState(4) : (msg4.textContent = "Сигнал повреждён."));
 
-    function check2() {
-      if (key2Input.value.trim().toLowerCase() === "wolf") {
-        msg2.style.color = "#4ade80"; msg2.textContent = "Ключ принят."; next3.style.display = "block";
-      } else {
-        msg2.style.color = "#f87171"; msg2.textContent = "Не тот сигнал.";
-      }
-    }
-    go2Btn.addEventListener("click", check2);
-    key2Input.addEventListener("keydown", (e) => { if (e.key === "Enter") check2(); });
-
-    const key3Input = document.getElementById("key3");
-    const go3Btn = document.getElementById("go3");
-    const msg3 = document.getElementById("msg3");
-    const finalBox = document.getElementById("finalBox");
-
-    function check3() {
-      if (key3Input.value.trim().toLowerCase() === "cipher") {
-        msg3.style.color = "#4ade80"; msg3.textContent = "Доступ открыт."; finalBox.style.display = "block";
-      } else {
-        msg3.style.color = "#f87171"; msg3.textContent = "Ошибка декодирования.";
-      }
-    }
-    go3Btn.addEventListener("click", check3);
-    key3Input.addEventListener("keydown", (e) => { if (e.key === "Enter") check3(); });
+    resetBtn.addEventListener("click", () => { try { localStorage.removeItem(STORAGE_KEY); } catch (e) {} location.reload(); });
+    const saved = Number(localStorage.getItem(STORAGE_KEY) || "0");
+    if (saved > 0) applyState(saved);
   </script>
 </body>
 </html>
