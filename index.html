@@ -27,8 +27,8 @@
   .meta {
     font-size: 12px;
     letter-spacing: 2px;
-    color: #777;
-    margin-bottom: 14px;
+    color: #888;
+    margin-bottom: 12px;
   }
   h1 {
     margin: 0 0 18px;
@@ -36,6 +36,12 @@
     letter-spacing: 2px;
     font-weight: 600;
     color: #f0f0f0;
+  }
+  .method {
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    color: #b5b5b5;
+    margin-bottom: 10px;
   }
   .art {
     width: 100%;
@@ -47,11 +53,11 @@
   }
   .cipher {
     background: #070707;
-    border-left: 2px solid #444;
+    border-left: 2px solid #555;
     padding: 12px 14px;
-    margin: 14px 0 18px;
+    margin: 12px 0 18px;
     word-break: break-word;
-    color: #e6e6e6;
+    color: #f2f2f2;
     font-size: 15px;
   }
   .layer-box {
@@ -117,29 +123,32 @@
 </div>
 
 <script>
-const STORAGE_KEY = "cicada_single_node_depth_ua_v1";
+const STORAGE_KEY = "cicada_single_node_ua_v3";
 let depth = Math.min(3, Math.max(0, parseInt(localStorage.getItem(STORAGE_KEY) || "0", 10) || 0));
 
 const LAYERS = [
   {
     tag: "ШАР 01 / 03",
     title: "ПЕРШИЙ ШАР — ПЕРЕХОПЛЕННЯ",
-    img: "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22800%22%20height%3D%22240%22%20viewBox%3D%220%200%20800%20240%22%3E%3Crect%20width%3D%22800%22%20height%3D%22240%22%20fill%3D%22%230b0b0b%22/%3E%3Ccircle%20cx%3D%22255%22%20cy%3D%22120%22%20r%3D%2278%22%20fill%3D%22none%22%20stroke%3D%22%23262626%22%20stroke-width%3D%221.5%22/%3E%3Ccircle%20cx%3D%22255%22%20cy%3D%22120%22%20r%3D%2234%22%20fill%3D%22none%22%20stroke%3D%22%233d3d3d%22%20stroke-width%3D%221%22/%3E%3Cline%20x1%3D%220%22%20y1%3D%2283%22%20x2%3D%22800%22%20y2%3D%22163%22%20stroke%3D%22%231f1f1f%22%20stroke-width%3D%221%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2258%22%20fill%3D%22%23e2e2e2%22%20font-family%3D%22monospace%22%20font-size%3D%2220%22%20letter-spacing%3D%223%22%3ENODE%203301%20//%20LAYER%20I%3C/text%3E%3Ctext%20x%3D%2232%22%20y%3D%22206%22%20fill%3D%22%237a7a7a%22%20font-family%3D%22monospace%22%20font-size%3D%2213%22%20letter-spacing%3D%222%22%3ESIGNAL%20CAPTURED%3C/text%3E%3C/svg%3E",
-    cipher: "MINF 3301",
-    verify: v => v.trim().toUpperCase() === "ZVAS 3301"
+    method: "МЕТОД: ROT13 (ЛАТИНИЦЯ)",
+    img: "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22800%22%20height%3D%22240%22%20viewBox%3D%220%200%20800%20240%22%3E%3Crect%20width%3D%22800%22%20height%3D%22240%22%20fill%3D%22%230b0b0b%22/%3E%3Ccircle%20cx%3D%22255%22%20cy%3D%22120%22%20r%3D%2278%22%20fill%3D%22none%22%20stroke%3D%22%23262626%22%20stroke-width%3D%221.5%22/%3E%3Ccircle%20cx%3D%22255%22%20cy%3D%22120%22%20r%3D%2234%22%20fill%3D%22none%22%20stroke%3D%22%233d3d3d%22%20stroke-width%3D%221%22/%3E%3Cline%20x1%3D%220%22%20y1%3D%2283%22%20x2%3D%22800%22%20y2%3D%22163%22%20stroke%3D%22%231f1f1f%22%20stroke-width%3D%221%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2258%22%20fill%3D%22%23e2e2e2%22%20font-family%3D%22monospace%22%20font-size%3D%2220%22%20letter-spacing%3D%223%22%3ENODE%203301%20//%20LAYER%20I%3C/text%3E%3Ctext%20x%3D%2232%22%20y%3D%22206%22%20fill%3D%22%237a7a7a%22%20font-family%3D%22monospace%22%20font-size%3D%2213%22%20letter-spacing%3D%222%22%3EROT13%20CIPHER%3C/text%3E%3C/svg%3E",
+    cipher: "ZVAS 3301",
+    verify: v => v.trim().toUpperCase() === "MINF 3301"
   },
   {
     tag: "ШАР 02 / 03",
-    title: "ДРУГИЙ ШАР — СЛІД У ФАЙЛІ",
-    img: "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22800%22%20height%3D%22240%22%20viewBox%3D%220%200%20800%20240%22%3E%3Crect%20width%3D%22800%22%20height%3D%22240%22%20fill%3D%22%230b0b0b%22/%3E%3Ccircle%20cx%3D%22350%22%20cy%3D%22120%22%20r%3D%2278%22%20fill%3D%22none%22%20stroke%3D%22%23262626%22%20stroke-width%3D%221.5%22/%3E%3Ccircle%20cx%3D%22350%22%20cy%3D%22120%22%20r%3D%2234%22%20fill%3D%22none%22%20stroke%3D%22%233d3d3d%22%20stroke-width%3D%221%22/%3E%3Cline%20x1%3D%220%22%20y1%3D%22111%22%20x2%3D%22800%22%20y2%3D%22141%22%20stroke%3D%22%231f1f1f%22%20stroke-width%3D%221%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2258%22%20fill%3D%22%23e2e2e2%22%20font-family%3D%22monospace%22%20font-size%3D%2220%22%20letter-spacing%3D%223%22%3ENODE%203301%20//%20LAYER%20II%3C/text%3E%3Ctext%20x%3D%2232%22%20y%3D%22206%22%20fill%3D%22%237a7a7a%22%20font-family%3D%22monospace%22%20font-size%3D%2213%22%20letter-spacing%3D%222%22%3EBINARY%20SHADOW%3C/text%3E%3C/svg%3E",
-    cipher: "ФАЙЛ: clue.bmp",
+    title: "ДРУГИЙ ШАР — СЛІД НА ЗОБРАЖЕННІ",
+    method: "ДЖЕРЕЛО: CLUE.BMP // ФОРМАТ: [КІЛЬКІСТЬ СХОДИНОК]-3301",
+    img: "clue.bmp",
+    cipher: "ПОРАХУЙ СВІТЛІ СХОДИНКИ У ФАЙЛІ CLUE.BMP",
     download: true,
-    verify: v => v.trim().toUpperCase() === "SHADOW-3301"
+    verify: v => v.trim().toUpperCase() === "7-3301"
   },
   {
     tag: "ШАР 03 / 03",
     title: "ТРЕТІЙ ШАР — ОСТАННІЙ КЛЮЧ",
-    img: "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22800%22%20height%3D%22240%22%20viewBox%3D%220%200%20800%20240%22%3E%3Crect%20width%3D%22800%22%20height%3D%22240%22%20fill%3D%22%230b0b0b%22/%3E%3Ccircle%20cx%3D%22445%22%20cy%3D%22120%22%20r%3D%2278%22%20fill%3D%22none%22%20stroke%3D%22%23262626%22%20stroke-width%3D%221.5%22/%3E%3Ccircle%20cx%3D%22445%22%20cy%3D%22120%22%20r%3D%2234%22%20fill%3D%22none%22%20stroke%3D%22%233d3d3d%22%20stroke-width%3D%221%22/%3E%3Cline%20x1%3D%220%22%20y1%3D%22139%22%20x2%3D%22800%22%20y2%3D%22119%22%20stroke%3D%22%231f1f1f%22%20stroke-width%3D%221%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2258%22%20fill%3D%22%23e2e2e2%22%20font-family%3D%22monospace%22%20font-size%3D%2220%22%20letter-spacing%3D%223%22%3ENODE%203301%20//%20LAYER%20III%3C/text%3E%3Ctext%20x%3D%2232%22%20y%3D%22206%22%20fill%3D%22%237a7a7a%22%20font-family%3D%22monospace%22%20font-size%3D%2213%22%20letter-spacing%3D%222%22%3EDEEP%20CONVERGENCE%3C/text%3E%3C/svg%3E",
+    method: "МЕТОД: ДВІЙКОВИЙ КОД -> ASCII",
+    img: "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22800%22%20height%3D%22240%22%20viewBox%3D%220%200%20800%20240%22%3E%3Crect%20width%3D%22800%22%20height%3D%22240%22%20fill%3D%22%230b0b0b%22/%3E%3Ccircle%20cx%3D%22445%22%20cy%3D%22120%22%20r%3D%2278%22%20fill%3D%22none%22%20stroke%3D%22%23262626%22%20stroke-width%3D%221.5%22/%3E%3Ccircle%20cx%3D%22445%22%20cy%3D%22120%22%20r%3D%2234%22%20fill%3D%22none%22%20stroke%3D%22%233d3d3d%22%20stroke-width%3D%221%22/%3E%3Cline%20x1%3D%220%22%20y1%3D%22139%22%20x2%3D%22800%22%20y2%3D%22119%22%20stroke%3D%22%231f1f1f%22%20stroke-width%3D%221%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2258%22%20fill%3D%22%23e2e2e2%22%20font-family%3D%22monospace%22%20font-size%3D%2220%22%20letter-spacing%3D%223%22%3ENODE%203301%20//%20LAYER%20III%3C/text%3E%3Ctext%20x%3D%2232%22%20y%3D%22206%22%20fill%3D%22%237a7a7a%22%20font-family%3D%22monospace%22%20font-size%3D%2213%22%20letter-spacing%3D%222%22%3EBINARY%20TO%20ASCII%3C/text%3E%3C/svg%3E",
     cipher: "01101101 01101111 01110100 01101000",
     verify: v => v.trim().toLowerCase() === "moth"
   }
@@ -170,7 +179,8 @@ function render() {
   box.innerHTML = `
     <div class="layer-box">
       <div class="meta">${L.tag}</div>
-      <div style="font-size:16px;color:#fff">${L.title}</div>
+      <div style="font-size:16px;color:#fff;margin-bottom:8px">${L.title}</div>
+      <div class="method">${L.method}</div>
       <img class="art" src="${L.img}" alt="ARTIFACT">
       <div class="cipher">${L.cipher}</div>
       ${L.download ? '<div style="margin-bottom:12px"><a class="dl" href="clue.bmp" download="clue.bmp">ЗАВАНТАЖИТИ CLUE.BMP</a></div>' : ''}
