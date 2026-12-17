@@ -34,6 +34,55 @@
   <div class="wrap">
     <div class="topbar"><span>ПРОГРЕСС: <span id="progressText" class="status-pill">0 / 4</span></span><button id="resetBtn" class="reset-btn" type="button">СБРОС</button></div>
     <div class="box">
+<div id="cicadaBox" style="display:flex;align-items:center;gap:14px;padding:12px 14px;margin-bottom:16px;border:1px solid #232936;border-radius:8px;background:#0b0d12;">
+  <canvas id="cicadaAnim" width="120" height="90" style="width:90px;height:68px;flex:0 0 90px;border-radius:6px;background:#07080b;border:1px solid rgba(212,168,83,0.22);"></canvas>
+  <div>
+    <div style="font-size:0.75rem;letter-spacing:0.14em;color:#d4a853;font-weight:700;">CICADA // 3301</div>
+    <div style="font-size:0.82rem;color:#9ca3af;margin-top:4px;line-height:1.45;">Резонанс активен. Расшифруй все узлы.</div>
+  </div>
+</div>
+<script>
+(function(){
+  const c = document.getElementById("cicadaAnim");
+  if (!c) return;
+  const ctx = c.getContext("2d");
+  let t = 0;
+  function draw(){
+    t += 0.045;
+    const flap = Math.sin(t) * 7;
+    const pulse = 0.65 + Math.sin(t * 0.7) * 0.25;
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.strokeStyle = `rgba(212, 168, 83, ${pulse})`;
+    ctx.fillStyle = "rgba(212, 168, 83, 0.14)";
+    ctx.lineWidth = 1.8;
+    const cx = 60, cy = 46;
+    // Тело и усики
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 22); ctx.lineTo(cx, cy + 26);
+    ctx.moveTo(cx, cy - 18); ctx.quadraticCurveTo(cx - 16, cy - 30, cx - 22, cy - 25);
+    ctx.moveTo(cx, cy - 18); ctx.quadraticCurveTo(cx + 16, cy - 30, cx + 22, cy - 25);
+    ctx.stroke();
+    // Левое и правое крыло с плавным взмахом
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 10);
+    ctx.bezierCurveTo(cx - 34, cy - 26 - flap, cx - 42, cy + 4, cx, cy + 10);
+    ctx.moveTo(cx, cy - 10);
+    ctx.bezierCurveTo(cx + 34, cy - 26 - flap, cx + 42, cy + 4, cx, cy + 10);
+    ctx.fill();
+    ctx.stroke();
+    // Нижние крылья
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + 8);
+    ctx.bezierCurveTo(cx - 24, cy + 10 + flap * 0.5, cx - 22, cy + 26, cx, cy + 22);
+    ctx.moveTo(cx, cy + 8);
+    ctx.bezierCurveTo(cx + 24, cy + 10 + flap * 0.5, cx + 22, cy + 26, cx, cy + 22);
+    ctx.stroke();
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
+
       <h1>СИГНАЛ // 01</h1>
       <p>Канал связи открыт. Введи стартовый ключ, чтобы расшифровать следующий узел.</p>
       <button id="hintBtn1" class="hint-btn" type="button">Подсказка</button><div id="hintBox1" class="hint-box"></div>
