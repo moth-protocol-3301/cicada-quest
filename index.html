@@ -392,11 +392,43 @@ function svgArt(title, sub) {
 }
 
 const LAYERS = [
-  { tag: "ШАР 01 / 05", title: "ПЕРШИЙ ШАР", hint: "ПІДКАЗКА: ROT13", img: svgArt("LAYER I", "SHIFT"), cipher: "ZVAS 3301" },
-  { tag: "ШАР 02 / 05", title: "ДРУГИЙ ШАР", hint: "ПІДКАЗКА: СУМА (1..N) + -3301", img: "clue.bmp", cipher: "CLUE.BMP // [СУМА]-3301", download: true },
-  { tag: "ШАР 03 / 05", title: "ТРЕТІЙ ШАР", hint: "ПІДКАЗКА: СЛУХАЙ ЛІНІЮ", img: svgArt("LAYER III", "LINE SIGNAL"), cipher: "AUDIO ONLY // LINE 3301", morseAudio: "-- --- - ...." },
-  { tag: "ШАР 04 / 05", title: "ЧЕТВЕРТИЙ ШАР", hint: "ПІДКАЗКА: 8-BIT ASCII", img: svgArt("LAYER IV", "BITS"), cipher: "01100011 01101001 01100011 01100001 01100100 01100001" },
-  { tag: "ШАР 05 / 05", title: "П'ЯТИЙ ШАР — ДІАГОНАЛЬНИЙ ПОТІК", hint: "ПІДКАЗКА: A=1..Z=26 // ДІАГОНАЛЬ", fullscreenDiag: true, cipher: "STREAM // NO TEXT" }
+  {
+    tag: "ШАР 01 / 05",
+    title: "ПЕРШИЙ ШАР",
+    hint: "СИГНАЛ БЕЗ КЛЮЧА",
+    img: svgArt("NODE I", "SHIFT // DUAL"),
+    cipher: "MHGS 6602"
+  },
+  {
+    tag: "ШАР 02 / 05",
+    title: "ДРУГИЙ ШАР",
+    hint: "АРТЕФАКТ // ВЕРИФІКАЦІЯ",
+    img: "clue.bmp",
+    cipher: "SIG // 07 // 3301",
+    download: true
+  },
+  {
+    tag: "ШАР 03 / 05",
+    title: "ТРЕТІЙ ШАР",
+    hint: "ЛІНІЯ ЗВ'ЯЗКУ",
+    img: svgArt("NODE III", "CARRIER"),
+    cipher: "FREQ // SILENT",
+    morseAudio: "-- --- - ...."
+  },
+  {
+    tag: "ШАР 04 / 05",
+    title: "ЧЕТВЕРТИЙ ШАР",
+    hint: "ПОРЯДОК НЕ ЗБЕРЕЖЕНО",
+    img: svgArt("NODE IV", "FRAME"),
+    cipher: "01100001 01100100 01100001 01100011 01101001 01100011"
+  },
+  {
+    tag: "ШАР 05 / 05",
+    title: "П'ЯТИЙ ШАР",
+    hint: "ПОТІК",
+    fullscreenDiag: true,
+    cipher: "VECTOR // NULL"
+  }
 ];
 
 async function sha256Hex(str) {
