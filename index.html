@@ -23,7 +23,7 @@
     -webkit-touch-callout: none;
   }
   body.privacy-blur .page {
-    filter: blur(18px) brightness(0.16);
+    filter: blur(18px) brightness(0.15);
     transition: filter 0.12s ease;
   }
   @media print {
@@ -46,7 +46,7 @@
     inset: 0;
     z-index: 2;
     pointer-events: none;
-    background: radial-gradient(circle at 50% 45%, transparent 34%, rgba(0, 0, 0, 0.88) 100%);
+    background: radial-gradient(circle at 50% 45%, transparent 32%, rgba(0, 0, 0, 0.9) 100%);
   }
 
   .watermark-layer {
@@ -104,6 +104,18 @@
     to { opacity: 1; transform: translateY(0); }
   }
 
+  .exit-banner {
+    display: none;
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    border: 1px solid rgba(212, 106, 106, 0.65);
+    background: rgba(60, 12, 12, 0.48);
+    color: #f3b5b5;
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+  .exit-banner.show { display: block; }
+
   .meta { font-size: 12px; letter-spacing: 2.2px; color: #8c8c8c; margin-bottom: 10px; }
   h1 { margin: 0 0 12px; font-size: 22px; letter-spacing: 2px; font-weight: 600; color: #f4f4f4; }
   .script-note { font-family: "Caveat", cursive, Georgia, serif; font-size: 28px; line-height: 1.25; color: #e8e8e8; }
@@ -124,7 +136,7 @@
     filter: grayscale(100%) contrast(1.22);
   }
   .cipher {
-    background: rgba(0, 0, 0, 0.6);
+    background: rgba(0, 0, 0, 0.62);
     border-left: 2px solid #777;
     padding: 12px 14px;
     margin: 12px 0 16px;
@@ -177,18 +189,6 @@
     flex-wrap: wrap;
   }
   .final { white-space: pre-line; line-height: 1.65; color: #f0f0f0; font-size: 15px; }
-
-  .exit-banner {
-    display: none;
-    margin-bottom: 14px;
-    padding: 10px 12px;
-    border: 1px solid rgba(212, 106, 106, 0.65);
-    background: rgba(60, 12, 12, 0.45);
-    color: #f3b5b5;
-    font-size: 12px;
-    letter-spacing: 1px;
-  }
-  .exit-banner.show { display: block; }
 </style>
 </head>
 <body>
@@ -212,12 +212,16 @@
 
 <script>
 const KEY_HASHES = ['f5cfcb570b7edac2ed16e1a025d50155d6148de7397f4068790cdfc142300070', '1ff249cc6b704df7875a549a09a8821ba49cf2052770ed7fc3b9830866cac546', '07f15cde5b181425db8524becd96263d600c9652c7de5b89fe1a644f8fd0724b', '7844376961619d0c3261ef6805c3a7c94dc48b6b9db2a4d27830a96793b73f86', '14cc3e8d95ceb60a76c5ffeb1fff0c8bff88ae7dc735a6e02d6e162cf3c2d6cc'];
-const STARTED_KEY = "cicada_v2_started";
-const STORAGE_KEY = "cicada_v2_depth";
-const SID_KEY = "cicada_v2_sid";
+const STARTED_KEY = "cicada_v3_started";
+const STORAGE_KEY = "cicada_v3_depth";
+const SID_KEY = "cicada_v3_sid";
+const EXIT_KEY = "cicada_v3_exits";
+const MAX_EXITS = 3;
 
 let started = localStorage.getItem(STARTED_KEY) === "1";
 let depth = Math.min(5, Math.max(0, parseInt(localStorage.getItem(STORAGE_KEY) || "0", 10) || 0));
+let exitCount = parseInt(localStorage.getItem(EXIT_KEY) || "0", 10) || 0;
+let leftAt = 0;
 let failCount = 0;
 let lockUntil = 0;
 let diagRaf = null;
@@ -239,13 +243,53 @@ function refreshWatermark() {
 refreshWatermark();
 setInterval(refreshWatermark, 30000);
 
+function renderExitBanner(msg) {
+  const el = document.getElementById("exitBanner");
+  if (!el) return;
+  if (!msg && exitCount === 0) {
+    el.classList.remove("show");
+    el.textContent = "";
+    return;
+  }
+  el.classList.add("show");
+  el.textContent = msg || `УВАГА: ЗАФІКСОВАНО ВИХОДІВ ${exitCount} / ${MAX_EXITS}`;
+}
+
+function recordExit() {
+  if (!started || depth >= LAYERS.length || leftAt) return;
+  leftAt = Date.now();
+}
+
+function handleReturn() {
+  document.body.classList.remove("privacy-blur");
+  if (!leftAt) return;
+  const awaySec = Math.max(1, Math.round((Date.now() - leftAt) / 1000));
+  leftAt = 0;
+  exitCount += 1;
+  localStorage.setItem(EXIT_KEY, String(exitCount));
+  if (exitCount >= MAX_EXITS) {
+    exitCount = 0;
+    localStorage.setItem(EXIT_KEY, "0");
+    resetNode();
+    renderExitBanner(`ЛІМІТ ВИХОДІВ (${MAX_EXITS}) ВИЧЕРПАНО — ВУЗОЛ СКИНУТО`);
+  } else {
+    renderExitBanner(`ТИ ВИХОДИВ ЗІ СТОРІНКИ (${awaySec} С) // ПОРУШЕНЬ: ${exitCount} / ${MAX_EXITS}`);
+  }
+}
+
 document.body.classList.add("anti-leak");
 document.addEventListener("contextmenu", e => e.preventDefault());
 document.addEventListener("copy", e => e.preventDefault());
 document.addEventListener("dragstart", e => e.preventDefault());
-document.addEventListener("visibilitychange", () => document.body.classList.toggle("privacy-blur", document.hidden));
-window.addEventListener("blur", () => document.body.classList.add("privacy-blur"));
-window.addEventListener("focus", () => document.body.classList.remove("privacy-blur"));
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { document.body.classList.add("privacy-blur"); recordExit(); }
+  else handleReturn();
+});
+window.addEventListener("blur", () => { document.body.classList.add("privacy-blur"); recordExit(); });
+window.addEventListener("focus", handleReturn);
+window.addEventListener("beforeunload", e => {
+  if (started && depth < LAYERS.length) { e.preventDefault(); e.returnValue = ""; }
+});
 
 (function initStars() {
   const c = document.getElementById("bgCanvas");
@@ -303,7 +347,7 @@ function setDiagScreen(enabled) {
   const w = window.innerWidth, h = window.innerHeight;
   c.width = Math.floor(w * dpr); c.height = Math.floor(h * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const codes = ["19", "8", "1", "4", "15", "23"];
+  const codes = ["16", "9", "12", "12", "1", "18"];
   const cols = Math.ceil((w + h) / 48) + 4;
   const streams = Array.from({ length: cols }, (_, i) => ({
     baseX: i * 48 - h * 0.35,
@@ -392,43 +436,11 @@ function svgArt(title, sub) {
 }
 
 const LAYERS = [
-  {
-    tag: "ШАР 01 / 05",
-    title: "ПЕРШИЙ ШАР",
-    hint: "СИГНАЛ // БЕЗ ПІДКАЗОК",
-    img: svgArt("NODE I", "HEX FRAME"),
-    cipher: "7F 4E 45 58 55 53"
-  },
-  {
-    tag: "ШАР 02 / 05",
-    title: "ДРУГИЙ ШАР",
-    hint: "АРТЕФАКТ // ВЕРИФІКАЦІЯ",
-    img: "clue.bmp",
-    cipher: "SIG // [5, 12, 1, 14] // -09",
-    download: true
-  },
-  {
-    tag: "ШАР 03 / 05",
-    title: "ТРЕТІЙ ШАР",
-    hint: "ЛІНІЯ ЗВ'ЯЗКУ",
-    img: svgArt("NODE III", "CARRIER"),
-    cipher: "FREQ // SILENT",
-    morseAudio: "-.- . ... - .-. . .-.."
-  },
-  {
-    tag: "ШАР 04 / 05",
-    title: "ЧЕТВЕРТИЙ ШАР",
-    hint: "ПОРЯДОК НЕ ЗБЕРЕЖЕНО",
-    img: svgArt("NODE IV", "REVERSE"),
-    cipher: "REV // 3033-aet"
-  },
-  {
-    tag: "ШАР 05 / 05",
-    title: "П'ЯТИЙ ШАР",
-    hint: "ПОТІК",
-    fullscreenDiag: true,
-    cipher: "VECTOR // 16-9-12-12-1-18"
-  }
+  { tag: "ШАР 01 / 05", title: "ПЕРШИЙ ШАР", hint: "СИГНАЛ // БЕЗ ПІДКАЗОК", img: svgArt("NODE I", "HEX FRAME"), cipher: "7F 4E 45 58 55 53" },
+  { tag: "ШАР 02 / 05", title: "ДРУГИЙ ШАР", hint: "АРТЕФАКТ // ВЕРИФІКАЦІЯ", img: "clue.bmp", cipher: "SIG // [5, 12, 1, 14] // -09", download: true },
+  { tag: "ШАР 03 / 05", title: "ТРЕТІЙ ШАР", hint: "ЛІНІЯ ЗВ'ЯЗКУ", img: svgArt("NODE III", "CARRIER"), cipher: "FREQ // SILENT", morseAudio: "-.- . ... - .-. . .-.." },
+  { tag: "ШАР 04 / 05", title: "ЧЕТВЕРТИЙ ШАР", hint: "ПОРЯДОК НЕ ЗБЕРЕЖЕНО", img: svgArt("NODE IV", "REVERSE"), cipher: "REV // 3033-aet" },
+  { tag: "ШАР 05 / 05", title: "П'ЯТИЙ ШАР", hint: "ПОТІК", fullscreenDiag: true, cipher: "VECTOR // 16-9-12-12-1-18" }
 ];
 
 async function sha256Hex(str) {
@@ -445,74 +457,6 @@ function startQuest() {
   started = true;
   localStorage.setItem(STARTED_KEY, "1");
   render();
-
-const EXIT_KEY = "cicada_v2_exits";
-const MAX_EXITS = 3;
-let exitCount = parseInt(localStorage.getItem(EXIT_KEY) || "0", 10) || 0;
-let leftAt = 0;
-
-function renderExitBanner(msg) {
-  const el = document.getElementById("exitBanner");
-  if (!el) return;
-  if (!msg && exitCount === 0) {
-    el.classList.remove("show");
-    el.textContent = "";
-    return;
-  }
-  el.classList.add("show");
-  el.textContent = msg || `УВАГА: ЗАФІКСОВАНО ВИХОДІВ ${exitCount} / ${MAX_EXITS}`;
-}
-
-function recordExit() {
-  if (!started || depth >= LAYERS.length) return;
-  if (leftAt) return;
-  leftAt = Date.now();
-}
-
-function handleReturn() {
-  document.body.classList.remove("privacy-blur");
-  if (!leftAt) return;
-  const awaySec = Math.max(1, Math.round((Date.now() - leftAt) / 1000));
-  leftAt = 0;
-  exitCount += 1;
-  localStorage.setItem(EXIT_KEY, String(exitCount));
-
-  if (exitCount >= MAX_EXITS) {
-    exitCount = 0;
-    localStorage.setItem(EXIT_KEY, "0");
-    resetNode();
-    renderExitBanner(`ЛІМІТ ВИХОДІВ (${MAX_EXITS}) ВИЧЕРПАНО — ВУЗОЛ СКИНУТО`);
-  } else {
-    renderExitBanner(`ТИ ВИХОДИВ ЗІ СТОРІНКИ (${awaySec} С) // ПОРУШЕНЬ: ${exitCount} / ${MAX_EXITS}`);
-  }
-}
-
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) {
-    document.body.classList.add("privacy-blur");
-    recordExit();
-  } else {
-    handleReturn();
-  }
-});
-
-window.addEventListener("blur", () => {
-  document.body.classList.add("privacy-blur");
-  recordExit();
-});
-
-window.addEventListener("focus", () => {
-  handleReturn();
-});
-
-window.addEventListener("beforeunload", e => {
-  if (started && depth < LAYERS.length) {
-    e.preventDefault();
-    e.returnValue = "";
-  }
-});
-renderExitBanner();
-
 }
 
 function render() {
@@ -530,7 +474,7 @@ function render() {
       statusEl.textContent = "ВХІД";
       box.innerHTML = `<div class="layer-box">
         <div class="script-note">Ласкаво просимо до гри — 3301 / Цикада...</div>
-        <p class="intro-sub">П'ять шарів. Мінімум підказок. Лише уважність і логіка.</p>
+        <p class="intro-sub">П'ять шарів. Жодних підказок. Лише уважність, слух і логіка.</p>
         <div class="row"><button type="button" class="btn-start" onclick="startQuest()">ПОЧАТИ</button></div>
       </div>`;
       return;
@@ -605,9 +549,11 @@ function resetNode() {
   depth = 0; started = false; failCount = 0; lockUntil = 0;
   localStorage.removeItem(STORAGE_KEY);
   localStorage.removeItem(STARTED_KEY);
+  renderExitBanner();
   render();
 }
 
+renderExitBanner();
 render();
 </script>
 </body>
