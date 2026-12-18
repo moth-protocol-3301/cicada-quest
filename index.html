@@ -822,6 +822,52 @@ function playWalrusSound() {
   setTimeout(() => { if (st) st.textContent = "ГОТОВО"; }, 1150);
 }
 
+
+const BAN_KEY = "cicada_gpt_banned_v1";
+const BAN_EXITS_KEY = "cicada_gpt_exits_v1";
+const BAN_LIMIT = 2;
+let banExits = parseInt(localStorage.getItem(BAN_EXITS_KEY) || "0", 10) || 0;
+let banArmedAt = 0;
+
+function applyChatGptBan() {
+  localStorage.setItem(BAN_KEY, "1");
+  document.body.classList.add("chatgpt-banned");
+  document.body.classList.remove("privacy-blur", "capture-shield");
+}
+
+if (localStorage.getItem(BAN_KEY) === "1") {
+  applyChatGptBan();
+}
+
+function registerExitAttempt(reason) {
+  if (localStorage.getItem(BAN_KEY) === "1") return;
+  if (typeof started !== "undefined" && !started) return;
+  const now = Date.now();
+  if (now - banArmedAt < 900) return;
+  banArmedAt = now;
+
+  banExits += 1;
+  localStorage.setItem(BAN_EXITS_KEY, String(banExits));
+
+  if (banExits >= BAN_LIMIT) {
+    applyChatGptBan();
+  } else if (typeof renderExitBanner === "function") {
+    renderExitBanner(`ВИХІД 1 / 2 (${reason}) — ЩЕ ОДИН ВИХІД І ЧЕРВОНИЙ БАН`);
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) registerExitAttempt("ВКЛАДКА");
+});
+window.addEventListener("pagehide", () => {
+  registerExitAttempt("ВИХІД");
+});
+window.addEventListener("blur", () => {
+  setTimeout(() => {
+    if (document.hidden || !document.hasFocus()) registerExitAttempt("ФОКУС");
+  }, 200);
+});
+
 </script>
 </body>
 </html>
