@@ -177,6 +177,18 @@
     flex-wrap: wrap;
   }
   .final { white-space: pre-line; line-height: 1.65; color: #f0f0f0; font-size: 15px; }
+
+  .exit-banner {
+    display: none;
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    border: 1px solid rgba(212, 106, 106, 0.65);
+    background: rgba(60, 12, 12, 0.45);
+    color: #f3b5b5;
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+  .exit-banner.show { display: block; }
 </style>
 </head>
 <body>
@@ -189,6 +201,7 @@
   <div class="wrap">
     <div class="meta">CICADA // ЄДИНИЙ ВУЗОЛ</div>
     <h1>ВУЗОЛ 3301</h1>
+    <div class="exit-banner" id="exitBanner"></div>
     <div id="stageContainer"></div>
     <div class="log">
       <span>ВІДКРИТО ШАРІВ: <strong id="depthCount">0</strong> / 5</span>
@@ -400,6 +413,74 @@ function startQuest() {
   started = true;
   localStorage.setItem(STARTED_KEY, "1");
   render();
+
+const EXIT_KEY = "cicada_v2_exits";
+const MAX_EXITS = 3;
+let exitCount = parseInt(localStorage.getItem(EXIT_KEY) || "0", 10) || 0;
+let leftAt = 0;
+
+function renderExitBanner(msg) {
+  const el = document.getElementById("exitBanner");
+  if (!el) return;
+  if (!msg && exitCount === 0) {
+    el.classList.remove("show");
+    el.textContent = "";
+    return;
+  }
+  el.classList.add("show");
+  el.textContent = msg || `УВАГА: ЗАФІКСОВАНО ВИХОДІВ ${exitCount} / ${MAX_EXITS}`;
+}
+
+function recordExit() {
+  if (!started || depth >= LAYERS.length) return;
+  if (leftAt) return;
+  leftAt = Date.now();
+}
+
+function handleReturn() {
+  document.body.classList.remove("privacy-blur");
+  if (!leftAt) return;
+  const awaySec = Math.max(1, Math.round((Date.now() - leftAt) / 1000));
+  leftAt = 0;
+  exitCount += 1;
+  localStorage.setItem(EXIT_KEY, String(exitCount));
+
+  if (exitCount >= MAX_EXITS) {
+    exitCount = 0;
+    localStorage.setItem(EXIT_KEY, "0");
+    resetNode();
+    renderExitBanner(`ЛІМІТ ВИХОДІВ (${MAX_EXITS}) ВИЧЕРПАНО — ВУЗОЛ СКИНУТО`);
+  } else {
+    renderExitBanner(`ТИ ВИХОДИВ ЗІ СТОРІНКИ (${awaySec} С) // ПОРУШЕНЬ: ${exitCount} / ${MAX_EXITS}`);
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    document.body.classList.add("privacy-blur");
+    recordExit();
+  } else {
+    handleReturn();
+  }
+});
+
+window.addEventListener("blur", () => {
+  document.body.classList.add("privacy-blur");
+  recordExit();
+});
+
+window.addEventListener("focus", () => {
+  handleReturn();
+});
+
+window.addEventListener("beforeunload", e => {
+  if (started && depth < LAYERS.length) {
+    e.preventDefault();
+    e.returnValue = "";
+  }
+});
+renderExitBanner();
+
 }
 
 function render() {
