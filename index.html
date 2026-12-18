@@ -211,7 +211,7 @@
 </div>
 
 <script>
-const KEY_HASHES = ['5abe579fcb9f555754ca34dcbd3d345d4ba6aae5a74d43d094655e31bdc70034', '619f50c4b9899aecae1acef2e195c56bdd4daf06aab95f1f153f4d7a9cd106c5', '19c3d6e4f5c8b0da71e2d0fb9a7db15b030db09a672f7d57705c278b2c0e4979', '86c46f099cb2c6639f3fbd88b9766422fef246184275d1b2badc0c1a09d231f5', '0bb09d80600eec3eb9d7793a6f859bedde2a2d83899b70bd78e961ed674b32f4'];
+const KEY_HASHES = ['f5cfcb570b7edac2ed16e1a025d50155d6148de7397f4068790cdfc142300070', '1ff249cc6b704df7875a549a09a8821ba49cf2052770ed7fc3b9830866cac546', '07f15cde5b181425db8524becd96263d600c9652c7de5b89fe1a644f8fd0724b', '7844376961619d0c3261ef6805c3a7c94dc48b6b9db2a4d27830a96793b73f86', '14cc3e8d95ceb60a76c5ffeb1fff0c8bff88ae7dc735a6e02d6e162cf3c2d6cc'];
 const STARTED_KEY = "cicada_v2_started";
 const STORAGE_KEY = "cicada_v2_depth";
 const SID_KEY = "cicada_v2_sid";
@@ -395,16 +395,16 @@ const LAYERS = [
   {
     tag: "ШАР 01 / 05",
     title: "ПЕРШИЙ ШАР",
-    hint: "СИГНАЛ БЕЗ КЛЮЧА",
-    img: svgArt("NODE I", "SHIFT // DUAL"),
-    cipher: "MHGS 6602"
+    hint: "СИГНАЛ // БЕЗ ПІДКАЗОК",
+    img: svgArt("NODE I", "HEX FRAME"),
+    cipher: "7F 4E 45 58 55 53"
   },
   {
     tag: "ШАР 02 / 05",
     title: "ДРУГИЙ ШАР",
     hint: "АРТЕФАКТ // ВЕРИФІКАЦІЯ",
     img: "clue.bmp",
-    cipher: "SIG // 07 // 3301",
+    cipher: "SIG // [5, 12, 1, 14] // -09",
     download: true
   },
   {
@@ -413,21 +413,21 @@ const LAYERS = [
     hint: "ЛІНІЯ ЗВ'ЯЗКУ",
     img: svgArt("NODE III", "CARRIER"),
     cipher: "FREQ // SILENT",
-    morseAudio: "-- --- - ...."
+    morseAudio: "-.- . ... - .-. . .-.."
   },
   {
     tag: "ШАР 04 / 05",
     title: "ЧЕТВЕРТИЙ ШАР",
     hint: "ПОРЯДОК НЕ ЗБЕРЕЖЕНО",
-    img: svgArt("NODE IV", "FRAME"),
-    cipher: "01100001 01100100 01100001 01100011 01101001 01100011"
+    img: svgArt("NODE IV", "REVERSE"),
+    cipher: "REV // 3033-aet"
   },
   {
     tag: "ШАР 05 / 05",
     title: "П'ЯТИЙ ШАР",
     hint: "ПОТІК",
     fullscreenDiag: true,
-    cipher: "VECTOR // NULL"
+    cipher: "VECTOR // 16-9-12-12-1-18"
   }
 ];
 
