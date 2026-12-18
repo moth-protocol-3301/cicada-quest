@@ -249,6 +249,14 @@
   .final-sign {
     margin-top: 14px;
   }
+
+  body.anti-leak { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  body.privacy-blur .page { filter: blur(18px) brightness(0.15); transition: filter 0.12s ease; }
+  .watermark-layer {
+    position: fixed; inset: -30%; z-index: 4; pointer-events: none; opacity: 0.06;
+    font-size: 13px; letter-spacing: 6px; color: #ffffff; transform: rotate(-22deg);
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 48px 24px; align-content: center;
+  }
 </style>
 </head>
 <body>
@@ -562,6 +570,15 @@ function startQuest() {
   started = true;
   localStorage.setItem(STARTED_KEY, "1");
   render();
+
+document.body.classList.add("anti-leak");
+document.addEventListener("contextmenu", e => e.preventDefault());
+document.addEventListener("copy", e => e.preventDefault());
+function togglePrivacyBlur(active) { document.body.classList.toggle("privacy-blur", active); }
+document.addEventListener("visibilitychange", () => togglePrivacyBlur(document.hidden));
+window.addEventListener("blur", () => togglePrivacyBlur(true));
+window.addEventListener("focus", () => togglePrivacyBlur(false));
+
 }
 
 function render() {
