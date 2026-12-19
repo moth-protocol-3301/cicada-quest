@@ -568,6 +568,53 @@ input {
     transform: translateY(2px) scale(0.985) !important;
   }
 
+
+  .blood-btn-host {
+    position: relative;
+    overflow: visible !important;
+    z-index: 2;
+  }
+  .blood-btn-host .blood-real-layer {
+    position: absolute;
+    left: -6px;
+    right: -6px;
+    top: -4px;
+    height: calc(100% + 44px);
+    pointer-events: none;
+    z-index: 3;
+    background-image:
+      url("blood-drip.png"),
+      radial-gradient(ellipse 38% 24% at 18% 92%, rgba(72, 2, 7, 0.95) 0%, transparent 72%),
+      radial-gradient(ellipse 26% 36% at 52% 96%, rgba(42, 1, 4, 0.98) 0%, transparent 75%),
+      radial-gradient(ellipse 34% 28% at 83% 90%, rgba(86, 3, 9, 0.92) 0%, transparent 72%);
+    background-repeat: no-repeat;
+    background-position: center bottom, 18% 100%, 52% 100%, 83% 100%;
+    background-size: 100% auto, 42px 26px, 34px 36px, 38px 28px;
+    mix-blend-mode: multiply;
+    filter: contrast(1.28) brightness(0.82) saturate(1.35);
+    opacity: 0.96;
+  }
+  .blood-btn-host .blood-gloss-edge {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    bottom: -1px;
+    height: 7px;
+    pointer-events: none;
+    z-index: 4;
+    border-radius: 0 0 8px 8px;
+    background: linear-gradient(
+      90deg,
+      rgba(25, 0, 2, 0.2) 0%,
+      rgba(140, 8, 16, 0.85) 18%,
+      rgba(235, 110, 120, 0.35) 31%,
+      rgba(55, 2, 6, 0.92) 55%,
+      rgba(170, 12, 20, 0.8) 78%,
+      rgba(25, 0, 2, 0.2) 100%
+    );
+    box-shadow: 0 5px 14px rgba(18, 0, 2, 0.9);
+  }
+
 </style>
 </head>
 <body>
@@ -1484,6 +1531,44 @@ if (typeof render === "function" && !window.__psychoRenderWrapped) {
   }
 
   requestAnimationFrame(step);
+})();
+</script>
+<script>
+(function mountRealisticBloodLayers() {
+  if (window.__realBloodLayersMounted) return;
+  window.__realBloodLayersMounted = true;
+
+  function applyLayers() {
+    const targets = [];
+    const intro = document.getElementById("psychoIntro");
+    if (intro) {
+      const b = intro.querySelector("button.btn");
+      if (b) targets.push(b);
+    }
+    const finale = document.querySelector(".psycho-finale");
+    if (finale) {
+      const ob = [...finale.querySelectorAll("button.btn")].find(el => /ОФЕР/i.test(el.textContent || ""));
+      if (ob) targets.push(ob);
+    }
+    for (const btn of targets) {
+      btn.classList.add("blood-btn-host");
+      if (!btn.querySelector(".blood-real-layer")) {
+        const layer = document.createElement("span");
+        layer.className = "blood-real-layer";
+        layer.setAttribute("aria-hidden", "true");
+        btn.appendChild(layer);
+      }
+      if (!btn.querySelector(".blood-gloss-edge")) {
+        const gloss = document.createElement("span");
+        gloss.className = "blood-gloss-edge";
+        gloss.setAttribute("aria-hidden", "true");
+        btn.appendChild(gloss);
+      }
+    }
+  }
+
+  applyLayers();
+  setInterval(applyLayers, 600);
 })();
 </script>
 </body>
