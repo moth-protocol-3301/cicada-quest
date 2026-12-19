@@ -427,12 +427,12 @@ input {
 
 <div class="intro" id="psychoIntro">
   <div class="intro__box">
-    <h1 class="intro__title">Я ПСИХ. Я ТЕБЯ ЖДАЛ.</h1>
+    <h1 class="intro__title">Я ПСИХ. Я НА ТЕБЕ ЧЕКАВ.</h1>
     <div class="intro__sub">
       У меня расстройство, и ты сам открыл эту дверь.<br>
       Один выход со страницы — и сессия будет убита.
     </div>
-    <button type="button" class="btn" onclick="enterQuest()">ВОЙТИ</button>
+    <button type="button" class="btn" onclick="enterQuest()">УВІЙТИ</button>
   </div>
 </div>
 
@@ -440,12 +440,12 @@ input {
 
 <div class="qr-lock" id="qrLock">
   <div class="qr-lock__box">
-    <h2 class="qr-lock__title">ВЫХОД ЗАФИКСИРОВАН</h2>
+    <h2 class="qr-lock__title">ВИХІД ЗАФІКСОВАНО</h2>
     <div style="font-size:13px;line-height:1.6;color:#ffd4d4">
       Сессия убита после 1-го выхода. Закрой окно и зайди заново через QR.
     </div>
     <div class="qr-lock__qr"><canvas id="qrLockCanvas" width="21" height="21"></canvas></div>
-    <button type="button" class="btn" onclick="forceCloseWindow()">ЗАКРЫТЬ ОКНО</button>
+    <button type="button" class="btn" onclick="forceCloseWindow()">ЗАКРИТИ ВІКНО</button>
   </div>
 </div>
 
@@ -461,7 +461,7 @@ input {
 </main>
 
 <script>
-const TASKS = [{"id": "01", "tag": "АРХИВ // 01", "title": "Запись из повреждённого архива", "cipher": "1. Сомневайся\n2. Архив молчит о случившемся\n3. Остались воспоминания единиц\n4. Рукописи шифровали ещё неизвестным способом\n5. В архиве нет искомого единства", "hash": "b76b5f26915e9ef7ce7ce52a92cbc65d839927018d2b62699cdc903e43af8809", "flash": "Я ПСИХ. У МЕНЯ РАССТРОЙСТВО. ТЫ НЕ ДОЛЖЕН БЫЛ ЭТО ОТКРЫВАТЬ.", "flash_ms": 3200}, {"id": "02", "tag": "BSOD // 02", "title": "Синий экран остаточного следа", "cipher": "STOP 0x00002004 — Я здесь впервые, но уже знаю, что будет дальше.\nПрошлое, которого не было, оставило след в моей памяти.", "hash": "63e0c823d3774068bfe2ade4116201501a19ebdd1e15e0a98127858304b3d03b", "flash": "ПРОШЛОЕ НЕ УДАЛЯЕТСЯ. ОНО В КЭШЕ.", "flash_ms": 2200}, {"id": "03", "tag": "ШАХМАТЫ // 03", "title": "пятая большая правда — ход белых", "cipher": "Найди цвет хода (одно слово).", "is_chess": true, "hash": "6fd88aef38539f834e0fab493e01888827273f548eb212e5ff1cf4fde4b6b2f3", "flash": "ОН СДЕЛАЛ ХОД ЗА ТВОЕЙ СПИНОЙ.", "flash_ms": 2200}, {"id": "04", "tag": "ПОТОК // 04", "title": "Перехват канала 0101", "cipher": "01101110 01101111 01101001 01110011 01100101", "hash": "efe2a5c09e6d49d7eb735c9875f77404be5b887bb3f56378038968d4e3ff8198", "flash": "СЛЫШИШЬ ЭТОТ ПИСК В УШАХ?", "flash_ms": 2200}, {"id": "05", "tag": "МОРЗЕ // 05", "title": "Последний узел", "cipher": "-.- . ... - .-. . .-..", "hash": "07f15cde5b181425db8524becd96263d600c9652c7de5b89fe1a644f8fd0724b", "flash": "ПЕРЕДАЧА ОКОНЧЕНА. ЗАКРОЙ ОКНО.", "flash_ms": 3200}];
+const TASKS = [{"id": "01", "tag": "АРХІВ // 01", "title": "Запис із пошкодженого архіву", "cipher": "1. Сумнівайся\n2. Архів мовчить про те, що сталося\n3. Залишилися спогади одиниць\n4. Рукописи шифрували ще невідомим способом\n5. В архіві немає шуканої єдності", "hashes": ["dee0b3580ce2ae667192904b9a8dd6e7d555f404e998dcb289b6a05b8a5187e2", "b76b5f26915e9ef7ce7ce52a92cbc65d839927018d2b62699cdc903e43af8809"], "flash": "Я ПСИХ. У МЕНЕ РОЗЛАД. ТИ НЕ МАВ ЦЕ ВІДКРИВАТИ.", "flash_ms": 3000}, {"id": "02", "tag": "BSOD // 02", "title": "Синій екран залишкового сліду", "cipher": "STOP 0x00002004 — Я тут уперше, але вже знаю, що буде далі.\nМинуле, якого не було, залишило слід у моїй пам'яті.", "hashes": ["c495af67eae4196604cf14fc522198b8bc842134c330c4f0a24df88fa428e187", "59f2535d5251f8b961352ecbefffba964f6fddd9d412c4fe687cce1e2566ae88", "63e0c823d3774068bfe2ade4116201501a19ebdd1e15e0a98127858304b3d03b"], "flash": "МИНУЛЕ НЕ ВИДАЛЯЄТЬСЯ. ВОНО В КЕШІ.", "flash_ms": 2200}, {"id": "03", "tag": "ШАХИ // 03", "title": "п'ята велика правда — хід білих", "cipher": "Введи колір ходу українською (одне слово).", "is_chess": true, "hashes": ["26221f4d472a67f7a64aca0b9dc711bc0d0879f3edb74228ced193f9bc0e511f", "3f50fef9e4cfacb0b98b899c545dd3958e24162f3f752589e7dc9bf7b0931e4b", "6fd88aef38539f834e0fab493e01888827273f548eb212e5ff1cf4fde4b6b2f3"], "flash": "ВІН ЗРОБИВ ХІД ЗА ТВОЄЮ СПИНОЮ.", "flash_ms": 2200}, {"id": "04", "tag": "ПОТІК // 04", "title": "Перехоплення каналу 0101", "cipher": "01101110 01101111 01101001 01110011 01100101", "hashes": ["ad926f2c78494d280a3bef244101f19c535148838ebba2b4f6e1dbe34c55c566", "efe2a5c09e6d49d7eb735c9875f77404be5b887bb3f56378038968d4e3ff8198"], "flash": "ЧУЄШ ЦЕЙ ПИСК У ВУХАХ?", "flash_ms": 2200}, {"id": "05", "tag": "МОРЗЕ // 05", "title": "Останній вузол", "cipher": "-.- . ... - .-. . .-..", "hashes": ["07f15cde5b181425db8524becd96263d600c9652c7de5b89fe1a644f8fd0724b", "2928bbc61ae5a09a404adb069f9036cc2c72a59b934417445a2dd96af1c3b11e"], "flash": "ПЕРЕДАЧУ ЗАВЕРШЕНО. ЗАКРИЙ ВІКНО.", "flash_ms": 3000}];
 const DONE_KEY = "k2004_done_v1";
 const LOCK_KEY = "k2004_exit_locked_v1";
 const params = new URLSearchParams(location.search);
@@ -555,7 +555,7 @@ function renderCrtChessHtml() {
 }
 
 async function sha256Norm(v) {
-  const norm = v.trim().toLowerCase().replace(/\s+/g, " ");
+  const norm = v.trim().toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, " ");
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(norm));
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
@@ -575,9 +575,9 @@ function render() {
     ${t.is_chess ? renderCrtChessHtml() : ""}
     <div class="cipher">${t.cipher}</div>
     <div class="row">
-      <input id="ans" type="text" placeholder="Ключ..." autocomplete="off">
-      ${t.id === "05" ? `<button type="button" class="btn ghost" onclick="playCreepyMorse(TASKS[idx].cipher)">ЭФИР МОРЗЕ</button>` : ""}<button type="button" class="btn" onclick="checkAns()">ПРОВЕРИТЬ</button>
-      ${idx < TASKS.length - 1 ? `<button type="button" class="btn ghost" onclick="idx++;render()">ДАЛЕЕ</button>` : ""}
+      <input id="ans" type="text" placeholder="Введи відповідь українською..." autocomplete="off">
+      ${t.id === "05" ? `<button type="button" class="btn ghost" onclick="playCreepyMorse(TASKS[idx].cipher)">ЭФИР МОРЗЕ</button>` : ""}<button type="button" class="btn" onclick="checkAns()">ПЕРЕВІРИТИ</button>
+      ${idx < TASKS.length - 1 ? `<button type="button" class="btn ghost" onclick="idx++;render()">ДАЛІ</button>` : ""}
     </div>
     <div class="err" id="err"></div>
   `;
@@ -589,7 +589,7 @@ function render() {
 async function checkAns() {
   const inp = document.getElementById("ans");
   const t = TASKS[idx];
-  if (await sha256Norm(inp.value) === t.hash) {
+  const digest = await sha256Norm(inp.value); const validHashes = Array.isArray(t.hashes) ? t.hashes : [t.hash]; if (validHashes.includes(digest)) {
     if (!done.includes(t.id)) {
       done.push(t.id);
       localStorage.setItem(DONE_KEY, JSON.stringify(done));
@@ -599,7 +599,7 @@ async function checkAns() {
     setTimeout(render, 220);
   } else {
     tone(210, 0.25, "sawtooth", 0.24);
-    document.getElementById("err").textContent = "НЕВЕРНО.";
+    document.getElementById("err").textContent = "НЕВІРНО.";
   }
 }
 
@@ -771,11 +771,11 @@ function playCreepyMorse(pattern = "-.- . ... - .-. . .-..") {
 
 
 const PSYCHO_CONGRATS = {
-  "01": "Хватит смеяться. Первый ключ совпал. Я запомнил, как ты дрогнул.",
-  "02": "Неплохо для чужого кэша. Вспомнил то, чего никогда не было?",
-  "03": "Ход принят. Доска помнит каждого, кто заглядывал в монитор.",
-  "04": "Шум расчистился. Теперь ты слышишь меня без помех.",
-  "05": "Последний узел сдался. Дверь заперта с твоей стороны."
+  "01": "Досить сміятись. Перший ключ зійшовся. Я запам'ятав, як ти здригнувся.",
+  "02": "Непогано для чужого кешу. Згадав те, чого ніколи не було?",
+  "03": "Хід прийнято. Дошка пам'ятає кожного, хто дивився в монітор.",
+  "04": "Шум очистився. Тепер ти чуєш мене без перешкод.",
+  "05": "Останній вузол здався. Двері замкнені з твого боку."
 };
 
 let toastTimer = null;
@@ -851,13 +851,13 @@ function renderPsychoFinaleHtml() {
   return `
     <div class="psycho-finale">
       <div class="tag" style="margin-bottom:10px">КАДРОВЫЙ ОТДЕЛ // 3301</div>
-      <h2 class="psycho-finale__title">МЫ ГОТОВЫ ВЗЯТЬ ТЕБЯ В КОМПАНИЮ</h2>
+      <h2 class="psycho-finale__title">МИ ГОТОВІ ВЗЯТИ ТЕБЕ В НАШУ КОМПАНІЮ</h2>
       <div class="psycho-finale__body">Ты прошёл все пять узлов. Нам нужны такие — упрямые, без лишних вопросов и с расшатанными нервами.
 Твой контракт уже подписан кровью в соседней комнате.
 Забери свой приветственный брифинг ниже.</div>
       <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-        <button type="button" class="btn" onclick="triggerRickroll()">ПОЛУЧИТЬ ОФФЕР</button>
-        <button type="button" class="btn ghost" onclick="idx=0;render()">ВЕРНУТЬСЯ К УЗЛАМ</button>
+        <button type="button" class="btn" onclick="triggerRickroll()">ОТРИМАТИ ОФЕР</button>
+        <button type="button" class="btn ghost" onclick="idx=0;render()">ПОВЕРНУТИСЬ ДО ВУЗЛІВ</button>
       </div>
       <div id="rickSlot"></div>
     </div>
@@ -869,7 +869,7 @@ window.checkAns = async function () {
   const inp = document.getElementById("ans");
   const t = TASKS[idx];
   if (!inp || !t) return;
-  if (await sha256Norm(inp.value) === t.hash) {
+  const digest = await sha256Norm(inp.value); const validHashes = Array.isArray(t.hashes) ? t.hashes : [t.hash]; if (validHashes.includes(digest)) {
     if (!done.includes(t.id)) {
       done.push(t.id);
       localStorage.setItem(DONE_KEY, JSON.stringify(done));
@@ -884,7 +884,7 @@ window.checkAns = async function () {
   } else {
     if (typeof tone === "function") tone(210, 0.25, "sawtooth", 0.24);
     const err = document.getElementById("err");
-    if (err) err.textContent = "НЕВЕРНО. ОН СЛЫШИТ ОШИБКУ.";
+    if (err) err.textContent = "НЕВІРНО. ОН СЛЫШИТ ОШИБКУ.";
   }
 };
 
