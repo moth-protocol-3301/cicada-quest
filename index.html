@@ -3,49 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>3301 // KRIPER</title>
+<title>KRIPER 2004</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=VT323&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #140002;
-  --blood: #a80610;
-  --blood-deep: #3d0105;
-  --panel: rgba(16, 1, 3, 0.9);
-  --line: rgba(255, 58, 58, 0.45);
+  --bg: #120001;
+  --blood-mid: #4e0308;
+  --blood-hot: #b80612;
+  --panel: rgba(14, 1, 3, 0.9);
+  --line: rgba(255, 58, 58, 0.48);
   --ink: #fff0f0;
-  --muted: #e09a9a;
+  --muted: #df9a9a;
 }
 * { box-sizing: border-box; }
 html, body {
   margin: 0;
   min-height: 100vh;
-  background: radial-gradient(circle at 50% 18%, #c90814 0%, var(--blood-deep) 48%, var(--bg) 100%);
+  background: radial-gradient(circle at 50% 20%, var(--blood-hot) 0%, var(--blood-mid) 46%, var(--bg) 100%);
   color: var(--ink);
   font-family: "JetBrains Mono", monospace;
   overflow-x: hidden;
-  image-rendering: pixelated;
 }
-#bloodBg, #staticBg {
+#bloodCanvas, #noiseCanvas {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
-#bloodBg { z-index: 0; opacity: 0.85; }
-#staticBg { z-index: 1; opacity: 0.28; mix-blend-mode: screen; }
-.scan {
+#bloodCanvas { z-index: 0; opacity: 0.85; }
+#noiseCanvas { z-index: 1; opacity: 0.25; mix-blend-mode: screen; }
+.crt-scan {
   position: fixed;
   inset: 0;
   z-index: 2;
   pointer-events: none;
   background:
-    repeating-linear-gradient(to bottom, rgba(0,0,0,.45) 0 2px, transparent 2px 5px),
-    radial-gradient(circle at 50% 50%, transparent 38%, rgba(0,0,0,.88) 100%);
+    repeating-linear-gradient(to bottom, rgba(0,0,0,.44) 0 2px, transparent 2px 5px),
+    radial-gradient(circle at 50% 50%, transparent 40%, rgba(0,0,0,.9) 100%);
 }
 
+/* Приветствие психопата при входе */
 .intro {
   position: fixed;
   inset: 0;
@@ -53,101 +53,179 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
-  background: radial-gradient(circle at 50% 40%, rgba(185, 6, 16, 0.96), rgba(26, 0, 2, 0.99) 78%);
-  animation: psychoJitter 0.16s infinite alternate;
+  padding: 20px;
+  background: radial-gradient(circle at 50% 42%, rgba(185, 6, 16, 0.97), rgba(20, 0, 2, 0.99) 78%);
+  animation: jitt 0.14s infinite alternate;
 }
 .intro.hide { display: none; }
 .intro__box {
-  max-width: 680px;
+  max-width: 620px;
   width: 100%;
-  border: 2px solid #ff5c5c;
-  background: rgba(10, 0, 1, 0.92);
-  padding: 28px;
+  border: 2px solid #ff5a5a;
+  background: rgba(10, 0, 1, 0.94);
+  padding: 30px 24px;
   text-align: center;
-  box-shadow: 0 0 80px rgba(255, 0, 0, 0.55);
-}
-.psycho-face {
-  width: 148px;
-  height: 148px;
-  margin: 0 auto 14px;
-  display: block;
+  box-shadow: 0 0 80px rgba(255, 0, 0, 0.6);
 }
 .intro__title {
   font-family: "VT323", monospace;
-  font-size: clamp(42px, 9vw, 84px);
-  line-height: 0.98;
+  font-size: clamp(44px, 10vw, 84px);
+  line-height: 0.96;
+  margin: 0 0 14px;
   color: #fff;
-  text-shadow: 0 0 24px #ff0000, -4px 0 #300;
-  margin: 0 0 12px;
+  text-shadow: 0 0 26px #f00, -4px 0 #300;
 }
 .intro__sub {
   font-size: 13px;
   line-height: 1.65;
   color: #ffd0d0;
-  margin-bottom: 22px;
+  margin-bottom: 24px;
 }
-@keyframes psychoJitter {
+@keyframes jitt {
   from { transform: translate(0, 0); }
-  to   { transform: translate(1.5px, -1px); }
+  to   { transform: translate(1.2px, -1px); }
 }
 
+/* Основная панель */
 .wrap {
   position: relative;
   z-index: 3;
   min-height: 100vh;
   display: grid;
   place-items: center;
-  padding: 22px 14px;
+  padding: 20px 14px;
 }
 .panel {
   width: 100%;
-  max-width: 740px;
+  max-width: 720px;
   background: var(--panel);
   border: 1px solid var(--line);
-  box-shadow: 0 0 60px rgba(170, 0, 12, 0.45);
+  box-shadow: 0 0 65px rgba(175, 0, 12, 0.48);
   padding: 22px;
 }
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
 .tab {
   padding: 8px 12px;
   border: 1px solid var(--line);
-  background: #200103;
+  background: #1f0103;
   color: var(--muted);
   font: 700 11px/1 "JetBrains Mono", monospace;
   cursor: pointer;
 }
-.tab.active { background: #ff2b2b; color: #120001; border-color: #ffa3a3; }
-.tab.done { border-color: #ff9c9c; color: #fff; }
+.tab.active { background: #ff2b2b; color: #120001; border-color: #ffa6a6; }
+.tab.done { border-color: #ffb0b0; color: #fff; }
 .tag {
   display: inline-block;
   font-size: 11px;
   letter-spacing: 0.14em;
   padding: 5px 10px;
   border: 1px solid var(--line);
-  background: rgba(120, 4, 12, 0.5);
+  background: rgba(120, 4, 12, 0.55);
   margin-bottom: 8px;
 }
 .title {
   font-family: "VT323", monospace;
-  font-size: 34px;
+  font-size: clamp(28px, 6vw, 38px);
   margin: 0 0 10px;
   color: #fff;
 }
 .cipher {
   white-space: pre-wrap;
-  padding: 15px;
+  padding: 14px;
   background: #090001;
   border: 1px solid rgba(255, 65, 65, 0.35);
   font-size: 13px;
-  line-height: 1.6;
+  line-height: 1.62;
   color: #ffd4d4;
   margin-bottom: 14px;
 }
+
+/* Живая CRT-доска без картинок */
+.crt-board-wrap {
+  position: relative;
+  margin: 8px 0 14px;
+  padding: 14px 16px 16px;
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse at 30% 18%, rgba(255,255,255,0.12), transparent 42%),
+    radial-gradient(circle at 50% 50%, #1638b8 0%, #09185c 68%, #040a29 100%);
+  border: 2px solid rgba(255, 68, 68, 0.55);
+  box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.85), 0 0 28px rgba(180, 10, 20, 0.35);
+  overflow: hidden;
+}
+.crt-board-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(0,0,0,0.28) 0 2px, transparent 2px 4px);
+}
+.crt-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-family: "VT323", monospace;
+  font-size: 20px;
+}
+.crt-truth {
+  background: #04060c;
+  color: #d6e2ff;
+  padding: 2px 8px;
+  border: 1px solid rgba(155, 185, 255, 0.35);
+}
+.crt-turn {
+  color: #eef4ff;
+  text-shadow: 0 0 10px rgba(140, 190, 255, 0.9);
+}
+.crt-grid {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: 5px;
+  align-items: center;
+}
+.crt-ranks {
+  display: grid;
+  grid-template-rows: repeat(8, 1fr);
+  height: 100%;
+  font-family: "VT323", monospace;
+  font-size: 20px;
+  color: #dce7ff;
+  text-align: center;
+}
+.crt-squares {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  aspect-ratio: 1 / 1;
+  border: 2px solid #9ec2ff;
+}
+.crt-sq {
+  display: grid;
+  place-items: center;
+  font-size: clamp(18px, 4.4vw, 32px);
+  line-height: 1;
+  user-select: none;
+}
+.crt-sq.d { background: rgba(6, 18, 86, 0.8); }
+.crt-sq.l { background: rgba(24, 62, 178, 0.54); }
+.crt-sq.w { color: #e8f6ff; text-shadow: 0 0 8px rgba(150, 220, 255, 0.95); }
+.crt-sq.b { color: #79b8ff; filter: drop-shadow(0 0 4px rgba(0,0,0,0.9)); }
+.crt-files {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  font-family: "VT323", monospace;
+  font-size: 20px;
+  color: #dce7ff;
+  text-align: center;
+  margin-top: 4px;
+}
+
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
 input {
   flex: 1;
-  min-width: 190px;
+  min-width: 180px;
   padding: 12px 14px;
   background: #0b0001;
   border: 1px solid var(--line);
@@ -177,6 +255,7 @@ input {
   color: var(--muted);
 }
 
+/* Кровавая вспышка после ответа */
 .flash {
   display: none;
   position: fixed;
@@ -188,203 +267,84 @@ input {
   text-align: center;
   padding: 24px;
 }
-.flash.on { display: flex; animation: psychoJitter 0.1s infinite alternate; }
+.flash.on { display: flex; animation: jitt 0.1s infinite alternate; }
 .flash__txt {
   font-family: "VT323", monospace;
-  font-size: clamp(42px, 9vw, 96px);
+  font-size: clamp(40px, 9vw, 92px);
   line-height: 1;
   color: #fff;
   text-shadow: 0 0 30px #f00, -4px 0 #000;
-  max-width: 1040px;
+  max-width: 1000px;
 }
 
-  .qr-lock {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    background: radial-gradient(circle at 50% 35%, #b30610 0%, #2a0104 78%, #090001 100%);
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 24px;
-  }
-  .qr-lock.on {
-    display: flex;
-    animation: psychoJitter 0.14s infinite alternate;
-  }
-  .qr-lock__box {
-    max-width: 520px;
-    width: 100%;
-    border: 2px solid #ff6b6b;
-    background: rgba(12, 0, 2, 0.94);
-    padding: 26px;
-    box-shadow: 0 0 80px rgba(255, 0, 0, 0.6);
-  }
-  .qr-lock__title {
-    font-family: "VT323", monospace;
-    font-size: clamp(38px, 8vw, 68px);
-    line-height: 1;
-    margin: 0 0 12px;
-    color: #fff;
-  }
-  .qr-lock__qr {
-    width: 156px;
-    height: 156px;
-    margin: 14px auto;
-    padding: 10px;
-    background: #fff;
-    display: grid;
-    place-items: center;
-  }
-  .qr-lock__qr canvas {
-    width: 136px;
-    height: 136px;
-    image-rendering: pixelated;
-  }
-
-
-  img.psycho-face {
-    width: 190px;
-    max-width: 75%;
-    height: auto;
-    margin: 0 auto 14px;
-    display: block;
-    border: 2px solid #ff5252;
-    box-shadow: 0 0 28px rgba(255, 0, 0, 0.55);
-    object-fit: cover;
-  }
-
-
-  .crt-board-wrap {
-    position: relative;
-    margin: 12px 0 14px;
-    padding: 14px 16px 16px;
-    border-radius: 14px;
-    background:
-      radial-gradient(ellipse at 30% 18%, rgba(255,255,255,0.12), transparent 42%),
-      radial-gradient(circle at 50% 50%, #1638b8 0%, #09185c 68%, #040a29 100%);
-    border: 2px solid rgba(255, 68, 68, 0.55);
-    box-shadow:
-      inset 0 0 42px rgba(0, 0, 0, 0.85),
-      0 0 28px rgba(180, 10, 20, 0.35);
-    overflow: hidden;
-  }
-  .crt-board-wrap::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background:
-      repeating-linear-gradient(
-        to bottom,
-        rgba(0, 0, 0, 0.28) 0px,
-        rgba(0, 0, 0, 0.28) 2px,
-        transparent 2px,
-        transparent 4px
-      );
-    animation: crtFlicker 0.16s infinite alternate;
-  }
-  @keyframes crtFlicker {
-    from { opacity: 0.82; }
-    to   { opacity: 1; }
-  }
-  .crt-top-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 8px;
-    font-family: "VT323", monospace;
-    font-size: 20px;
-    letter-spacing: 0.06em;
-  }
-  .crt-truth {
-    background: #04060c;
-    color: #cfd8ff;
-    padding: 2px 8px;
-    border: 1px solid rgba(155, 185, 255, 0.35);
-  }
-  .crt-turn {
-    color: #eef4ff;
-    text-shadow: 0 0 10px rgba(140, 190, 255, 0.85);
-  }
-  .crt-grid {
-    display: grid;
-    grid-template-columns: 22px 1fr;
-    gap: 6px;
-    align-items: center;
-  }
-  .crt-ranks {
-    display: grid;
-    grid-template-rows: repeat(8, 1fr);
-    height: 100%;
-    font-family: "VT323", monospace;
-    font-size: 22px;
-    color: #dce7ff;
-    text-align: center;
-  }
-  .crt-squares {
-    display: grid;
-    grid-template-columns: repeat(8, 1fr);
-    aspect-ratio: 1 / 1;
-    border: 2px solid #9ec2ff;
-  }
-  .crt-sq {
-    display: grid;
-    place-items: center;
-    font-size: clamp(18px, 4.4vw, 32px);
-    line-height: 1;
-    user-select: none;
-  }
-  .crt-sq.d { background: rgba(6, 18, 86, 0.78); }
-  .crt-sq.l { background: rgba(24, 62, 178, 0.52); }
-  .crt-sq.w { color: #e8f6ff; text-shadow: 0 0 8px rgba(150, 220, 255, 0.9); }
-  .crt-sq.b { color: #79b8ff; filter: drop-shadow(0 0 4px rgba(0,0,0,0.9)); }
-  .crt-files {
-    grid-column: 2;
-    display: grid;
-    grid-template-columns: repeat(8, 1fr);
-    font-family: "VT323", monospace;
-    font-size: 22px;
-    color: #dce7ff;
-    text-align: center;
-    margin-top: 4px;
-  }
-
+/* Блокировка при первом выходе */
+.qr-lock {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: radial-gradient(circle at 50% 35%, #b30610 0%, #2a0104 78%, #090001 100%);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+}
+.qr-lock.on { display: flex; animation: jitt 0.14s infinite alternate; }
+.qr-lock__box {
+  max-width: 500px;
+  width: 100%;
+  border: 2px solid #ff6b6b;
+  background: rgba(12, 0, 2, 0.95);
+  padding: 26px;
+  box-shadow: 0 0 80px rgba(255, 0, 0, 0.6);
+}
+.qr-lock__title {
+  font-family: "VT323", monospace;
+  font-size: clamp(38px, 8vw, 66px);
+  line-height: 1;
+  margin: 0 0 12px;
+  color: #fff;
+}
+.qr-lock__qr {
+  width: 156px;
+  height: 156px;
+  margin: 14px auto;
+  padding: 10px;
+  background: #fff;
+  display: grid;
+  place-items: center;
+}
+.qr-lock__qr canvas { width: 136px; height: 136px; image-rendering: pixelated; }
 </style>
 </head>
 <body>
+<canvas id="bloodCanvas"></canvas>
+<canvas id="noiseCanvas"></canvas>
+<div class="crt-scan"></div>
+
+<div class="intro" id="psychoIntro">
+  <div class="intro__box">
+    <h1 class="intro__title">Я ПСИХ. Я ТЕБЯ ЖДАЛ.</h1>
+    <div class="intro__sub">
+      У меня расстройство, и ты сам открыл эту дверь.<br>
+      Один выход со страницы — и сессия будет убита.
+    </div>
+    <button type="button" class="btn" onclick="enterQuest()">ВОЙТИ</button>
+  </div>
+</div>
+
+<div class="flash" id="flashScreen"><div class="flash__txt" id="flashText"></div></div>
 
 <div class="qr-lock" id="qrLock">
   <div class="qr-lock__box">
     <h2 class="qr-lock__title">ВЫХОД ЗАФИКСИРОВАН</h2>
     <div style="font-size:13px;line-height:1.6;color:#ffd4d4">
-      Сессия убита после 1-го выхода. Закрой это окно и зайди заново через QR.
+      Сессия убита после 1-го выхода. Закрой окно и зайди заново через QR.
     </div>
     <div class="qr-lock__qr"><canvas id="qrLockCanvas" width="21" height="21"></canvas></div>
     <button type="button" class="btn" onclick="forceCloseWindow()">ЗАКРЫТЬ ОКНО</button>
-    <button type="button" class="btn ghost" style="margin-top:8px;width:100%" onclick="localStorage.removeItem('kriper_exit_locked_v1');sessionStorage.removeItem('kriper_exit_locked_v1');location.reload()">СБРОС (ТЕСТ)</button>
   </div>
 </div>
-
-<canvas id="bloodBg"></canvas>
-<canvas id="staticBg"></canvas>
-<div class="scan"></div>
-
-<div class="intro" id="psychoIntro">
-  <div class="intro__box">
-    <img class="psycho-face" src="psycho.jpg" alt="psycho">
-    <h1 class="intro__title">ПРИВЕТ. Я ТЕБЯ ЖДАЛ.</h1>
-    <div class="intro__sub">
-      У меня расстройство, и ты сам открыл эту дверь.<br>
-      Не моргай. Звук включён.
-    </div>
-    <button type="button" class="btn" onclick="enterQuest()">ВОЙТИ В КРОВЬ</button>
-  </div>
-</div>
-
-<div class="flash" id="flashScreen"><div class="flash__txt" id="flashText"></div></div>
 
 <main class="wrap">
   <section class="panel">
@@ -392,19 +352,20 @@ input {
     <div id="stage"></div>
     <footer class="ftr">
       <span id="progTxt">ПРОЙДЕНО: 0 / 5</span>
-      <div style="display:flex;gap:8px">
-        <button type="button" class="btn ghost" onclick="beepBurst()">ПИСК</button>
-        <button type="button" class="btn ghost" onclick="openIntro()">ПСИХОПАТ</button>
-      </div>
+      <button type="button" class="btn ghost" onclick="beepBurst()">ПИСК</button>
     </footer>
   </section>
 </main>
 
 <script>
-const TASKS = [{"id": "01", "tag": "АРХИВ // 3301", "title": "Запись из повреждённого архива", "cipher": "1. Сомневайся\n2. Архив молчит о случившемся\n3. Остались воспоминания единиц\n4. Рукописи шифровали ещё неизвестным способом\n5. В архиве нет искомого единства", "hash": "b76b5f26915e9ef7ce7ce52a92cbc65d839927018d2b62699cdc903e43af8809", "flash": "Я ПСИХ. У МЕНЯ РАССТРОЙСТВО. ЗАЧЕМ ТЫ ПРОДОЛЖАЕШЬ?", "flash_ms": 3000}, {"id": "02", "tag": "BSOD // ПАМЯТЬ", "title": "Синий экран остаточного следа", "cipher": "STOP 0x00003301 — Я здесь впервые, но уже знаю, что будет дальше.\nПрошлое, которого не было, оставило след в моей памяти.", "hash": "63e0c823d3774068bfe2ade4116201501a19ebdd1e15e0a98127858304b3d03b", "flash": "ОН УЖЕ ВНУТРИ ТВОЕГО КЭША.", "flash_ms": 2200}, {"id": "03", "tag": "ШАХМАТЫ // ДОСКА", "title": "ХОД БЕЛЫХ", "cipher": "8 r . b q k b . r\n7 p p p . . p p p\n6 . . . p . . . .\n5 . . . . P . . .\n4 . . . P . . . .\n3 . . N . . . . .\n2 P P P . . P P P\n1 R . B Q K B N R", "hash": "6fd88aef38539f834e0fab493e01888827273f548eb212e5ff1cf4fde4b6b2f3", "flash": "НЕ ОБОРАЧИВАЙСЯ.", "flash_ms": 2000}, {"id": "04", "tag": "ПОТОК // 0101", "title": "Перехват канала", "cipher": "01101110 01101111 01101001 01110011 01100101", "hash": "efe2a5c09e6d49d7eb735c9875f77404be5b887bb3f56378038968d4e3ff8198", "flash": "СЛЫШИШЬ ЭТОТ ПИСК?", "flash_ms": 2000}, {"id": "05", "tag": "МОРЗЕ // СИГНАЛ", "title": "Последний узел", "cipher": "-.- . ... - .-. . .-..", "hash": "07f15cde5b181425db8524becd96263d600c9652c7de5b89fe1a644f8fd0724b", "flash": "КОНЕЦ ПЕРЕДАЧИ.", "flash_ms": 2800}];
-const DONE_KEY = "kriper_psycho_done_v1";
-localStorage.removeItem("cicada_gpt_banned_v1");
-localStorage.removeItem("c3301_ban");
+const TASKS = [{"id": "01", "tag": "АРХИВ // 01", "title": "Запись из повреждённого архива", "cipher": "1. Сомневайся\n2. Архив молчит о случившемся\n3. Остались воспоминания единиц\n4. Рукописи шифровали ещё неизвестным способом\n5. В архиве нет искомого единства", "hash": "b76b5f26915e9ef7ce7ce52a92cbc65d839927018d2b62699cdc903e43af8809", "flash": "Я ПСИХ. У МЕНЯ РАССТРОЙСТВО. ТЫ НЕ ДОЛЖЕН БЫЛ ЭТО ОТКРЫВАТЬ.", "flash_ms": 3200}, {"id": "02", "tag": "BSOD // 02", "title": "Синий экран остаточного следа", "cipher": "STOP 0x00002004 — Я здесь впервые, но уже знаю, что будет дальше.\nПрошлое, которого не было, оставило след в моей памяти.", "hash": "63e0c823d3774068bfe2ade4116201501a19ebdd1e15e0a98127858304b3d03b", "flash": "ПРОШЛОЕ НЕ УДАЛЯЕТСЯ. ОНО В КЭШЕ.", "flash_ms": 2200}, {"id": "03", "tag": "ШАХМАТЫ // 03", "title": "пятая большая правда — ход белых", "cipher": "Найди цвет хода (одно слово).", "is_chess": true, "hash": "6fd88aef38539f834e0fab493e01888827273f548eb212e5ff1cf4fde4b6b2f3", "flash": "ОН СДЕЛАЛ ХОД ЗА ТВОЕЙ СПИНОЙ.", "flash_ms": 2200}, {"id": "04", "tag": "ПОТОК // 04", "title": "Перехват канала 0101", "cipher": "01101110 01101111 01101001 01110011 01100101", "hash": "efe2a5c09e6d49d7eb735c9875f77404be5b887bb3f56378038968d4e3ff8198", "flash": "СЛЫШИШЬ ЭТОТ ПИСК В УШАХ?", "flash_ms": 2200}, {"id": "05", "tag": "МОРЗЕ // 05", "title": "Последний узел", "cipher": "-.- . ... - .-. . .-..", "hash": "07f15cde5b181425db8524becd96263d600c9652c7de5b89fe1a644f8fd0724b", "flash": "ПЕРЕДАЧА ОКОНЧЕНА. ЗАКРОЙ ОКНО.", "flash_ms": 3200}];
+const DONE_KEY = "k2004_done_v1";
+const LOCK_KEY = "k2004_exit_locked_v1";
+const params = new URLSearchParams(location.search);
+if (params.get("unlock") === "1") {
+  localStorage.removeItem(LOCK_KEY);
+  sessionStorage.removeItem(LOCK_KEY);
+}
 
 let done = JSON.parse(localStorage.getItem(DONE_KEY) || "[]");
 if (!Array.isArray(done)) done = [];
@@ -413,11 +374,10 @@ let idx = 0;
 function ctxAudio() {
   const C = window.AudioContext || window.webkitAudioContext;
   if (!C) return null;
-  const c = window.__pCtx || (window.__pCtx = new C());
+  const c = window.__k2004Ctx || (window.__k2004Ctx = new C());
   if (c.state === "suspended") c.resume();
   return c;
 }
-
 function tone(freq, dur, type = "square", vol = 0.22) {
   const c = ctxAudio();
   if (!c) return;
@@ -432,16 +392,10 @@ function tone(freq, dur, type = "square", vol = 0.22) {
   o.connect(g); g.connect(c.destination);
   o.start(t); o.stop(t + dur + 0.02);
 }
-
 function beepBurst() {
   [2100, 960, 2650, 540, 3100].forEach((f, i) => {
     setTimeout(() => tone(f, 0.11, i % 2 ? "sawtooth" : "square", 0.2), i * 85);
   });
-}
-
-function openIntro() {
-  document.getElementById("psychoIntro").classList.remove("hide");
-  beepBurst();
 }
 
 function enterQuest() {
@@ -456,155 +410,6 @@ function flashMsg(txt, ms = 2500) {
   beepBurst();
   setTimeout(() => el.classList.remove("on"), ms);
 }
-
-async function sha256Norm(v) {
-  const norm = v.trim().toLowerCase().replace(/\s+/g, " ");
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(norm));
-  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
-}
-
-function render() {
-  document.getElementById("tabs").innerHTML = TASKS.map((t, i) => {
-    const cls = ["tab"];
-    if (i === idx) cls.push("active");
-    if (done.includes(t.id)) cls.push("done");
-    return `<button type="button" class="${cls.join(" ")}" onclick="idx=${i};tone(1300,.06);render()">${t.id} ${done.includes(t.id) ? "✓" : ""}</button>`;
-  }).join("");
-
-  const t = TASKS[idx];
-  document.getElementById("stage").innerHTML = `
-    <div class="tag">${t.tag}</div>
-    <h2 class="title">${t.title}</h2>
-    ${t.id === "03" ? `<img src="chess_crt.jpg" alt="ход белых" style="width:100%;max-height:360px;object-fit:contain;display:block;margin:0 auto 12px;border:1px solid rgba(255,65,65,.45);background:#050b2a">` : ""}<div class="cipher">${t.cipher}</div>
-    <div class="row">
-      <input id="ans" type="text" placeholder="Ключ..." autocomplete="off">
-      <button type="button" class="btn" onclick="checkAns()">ПРОВЕРИТЬ</button>
-      ${idx < TASKS.length - 1 ? `<button type="button" class="btn ghost" onclick="idx++;render()">ДАЛЕЕ</button>` : ""}
-    </div>
-    <div class="err" id="err"></div>
-  `;
-  const inp = document.getElementById("ans");
-  inp.addEventListener("keydown", e => { if (e.key === "Enter") checkAns(); });
-  document.getElementById("progTxt").textContent = `ПРОЙДЕНО: ${done.length} / ${TASKS.length}`;
-}
-
-async function checkAns() {
-  const inp = document.getElementById("ans");
-  const t = TASKS[idx];
-  if (await sha256Norm(inp.value) === t.hash) {
-    if (!done.includes(t.id)) {
-      done.push(t.id);
-      localStorage.setItem(DONE_KEY, JSON.stringify(done));
-    }
-    flashMsg(t.flash, t.flash_ms);
-    if (idx < TASKS.length - 1) idx += 1;
-    setTimeout(render, 220);
-  } else {
-    tone(210, 0.25, "sawtooth", 0.24);
-    document.getElementById("err").textContent = "НЕВЕРНО.";
-  }
-}
-
-(() => {
-  const bc = document.getElementById("bloodBg"), bx = bc.getContext("2d");
-  const sc = document.getElementById("staticBg"), sx = sc.getContext("2d");
-  const drips = Array.from({ length: 56 }, () => ({
-    x: Math.random(), y: Math.random(), len: 20 + Math.random() * 65, spd: 0.002 + Math.random() * 0.005, w: 1 + Math.random() * 2.5
-  }));
-  function rsz() {
-    bc.width = Math.max(1, innerWidth / 3); bc.height = Math.max(1, innerHeight / 3);
-    sc.width = Math.max(1, innerWidth / 4); sc.height = Math.max(1, innerHeight / 4);
-  }
-  rsz(); addEventListener("resize", rsz);
-  (function loop() {
-    bx.fillStyle = "rgba(25, 0, 2, 0.22)";
-    bx.fillRect(0, 0, bc.width, bc.height);
-    for (const d of drips) {
-      d.y = (d.y + d.spd) % 1.15;
-      bx.fillStyle = "rgba(215, 8, 18, 0.7)";
-      bx.fillRect(d.x * bc.width, d.y * bc.height - d.len * 0.3, d.w, d.len * 0.3);
-    }
-    const img = sx.createImageData(sc.width, sc.height);
-    for (let i = 0; i < img.data.length; i += 4) {
-      const v = Math.random() > 0.68 ? Math.random() * 255 : 0;
-      img.data[i] = v; img.data[i + 1] = 0; img.data[i + 2] = 0; img.data[i + 3] = v ? 110 : 0;
-    }
-    sx.putImageData(img, 0, 0);
-    requestAnimationFrame(loop);
-  })();
-})();
-
-render();
-
-(() => {
-  const LOCK_KEY = "kriper_exit_locked_v1";
-  const params = new URLSearchParams(location.search);
-  if (params.get("unlock") === "1") {
-    localStorage.removeItem(LOCK_KEY);
-    sessionStorage.removeItem(LOCK_KEY);
-  }
-
-  function drawPseudoQr() {
-    const c = document.getElementById("qrLockCanvas");
-    if (!c) return;
-    const x = c.getContext("2d");
-    const n = 21;
-    x.fillStyle = "#fff";
-    x.fillRect(0, 0, n, n);
-    x.fillStyle = "#090001";
-    const finder = (ox, oy) => {
-      for (let r = 0; r < 7; r++) {
-        for (let col = 0; col < 7; col++) {
-          const edge = r === 0 || r === 6 || col === 0 || col === 6;
-          const core = r >= 2 && r <= 4 && col >= 2 && col <= 4;
-          if (edge || core) x.fillRect(ox + col, oy + r, 1, 1);
-        }
-      }
-    };
-    finder(0, 0); finder(n - 7, 0); finder(0, n - 7);
-    let seed = 3301;
-    for (let r = 0; r < n; r++) {
-      for (let col = 0; col < n; col++) {
-        if ((r < 8 && col < 8) || (r < 8 && col >= n - 8) || (r >= n - 8 && col < 8)) continue;
-        seed = (seed * 1664525 + 1013904223) >>> 0;
-        if ((seed & 1) === 0) x.fillRect(col, r, 1, 1);
-      }
-    }
-  }
-
-  window.forceCloseWindow = function () {
-    try { window.open("", "_self"); window.close(); } catch {}
-    setTimeout(() => { location.replace("about:blank"); }, 120);
-  };
-
-  function engageSingleExitLock() {
-    if (params.get("unlock") === "1") return;
-    localStorage.setItem(LOCK_KEY, "1");
-    sessionStorage.setItem(LOCK_KEY, "1");
-    drawPseudoQr();
-    const el = document.getElementById("qrLock");
-    if (el) el.classList.add("on");
-    if (typeof beepBurst === "function") beepBurst();
-  }
-
-  if (params.get("lock") === "1") { window.addEventListener("DOMContentLoaded", engageSingleExitLock); }
-
-  let armed = false;
-  function onFirstExit() {
-    if (armed || params.get("unlock") === "1") return;
-    const intro = document.getElementById("psychoIntro");
-    if (intro && !intro.classList.contains("hide")) return;
-    armed = true;
-    engageSingleExitLock();
-    try { window.close(); } catch {}
-  }
-
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) onFirstExit();
-  });
-  window.addEventListener("pagehide", onFirstExit);
-})();
-
 
 function renderCrtChessHtml() {
   const rows = [
@@ -646,6 +451,135 @@ function renderCrtChessHtml() {
   `;
 }
 
+async function sha256Norm(v) {
+  const norm = v.trim().toLowerCase().replace(/\s+/g, " ");
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(norm));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function render() {
+  document.getElementById("tabs").innerHTML = TASKS.map((t, i) => {
+    const cls = ["tab"];
+    if (i === idx) cls.push("active");
+    if (done.includes(t.id)) cls.push("done");
+    return `<button type="button" class="${cls.join(" ")}" onclick="idx=${i};tone(1300,.06);render()">${t.id} ${done.includes(t.id) ? "✓" : ""}</button>`;
+  }).join("");
+
+  const t = TASKS[idx];
+  document.getElementById("stage").innerHTML = `
+    <div class="tag">${t.tag}</div>
+    <h2 class="title">${t.title}</h2>
+    ${t.is_chess ? renderCrtChessHtml() : ""}
+    <div class="cipher">${t.cipher}</div>
+    <div class="row">
+      <input id="ans" type="text" placeholder="Ключ..." autocomplete="off">
+      <button type="button" class="btn" onclick="checkAns()">ПРОВЕРИТЬ</button>
+      ${idx < TASKS.length - 1 ? `<button type="button" class="btn ghost" onclick="idx++;render()">ДАЛЕЕ</button>` : ""}
+    </div>
+    <div class="err" id="err"></div>
+  `;
+  const inp = document.getElementById("ans");
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") checkAns(); });
+  document.getElementById("progTxt").textContent = `ПРОЙДЕНО: ${done.length} / ${TASKS.length}`;
+}
+
+async function checkAns() {
+  const inp = document.getElementById("ans");
+  const t = TASKS[idx];
+  if (await sha256Norm(inp.value) === t.hash) {
+    if (!done.includes(t.id)) {
+      done.push(t.id);
+      localStorage.setItem(DONE_KEY, JSON.stringify(done));
+    }
+    flashMsg(t.flash, t.flash_ms);
+    if (idx < TASKS.length - 1) idx += 1;
+    setTimeout(render, 220);
+  } else {
+    tone(210, 0.25, "sawtooth", 0.24);
+    document.getElementById("err").textContent = "НЕВЕРНО.";
+  }
+}
+
+/* Блокировка на первом выходе после входа */
+function drawPseudoQr() {
+  const c = document.getElementById("qrLockCanvas");
+  if (!c) return;
+  const x = c.getContext("2d");
+  const n = 21;
+  x.fillStyle = "#fff"; x.fillRect(0, 0, n, n);
+  x.fillStyle = "#090001";
+  const finder = (ox, oy) => {
+    for (let r = 0; r < 7; r++) {
+      for (let col = 0; col < 7; col++) {
+        if (r === 0 || r === 6 || col === 0 || col === 6 || (r >= 2 && r <= 4 && col >= 2 && col <= 4)) {
+          x.fillRect(ox + col, oy + r, 1, 1);
+        }
+      }
+    }
+  };
+  finder(0, 0); finder(n - 7, 0); finder(0, n - 7);
+  let seed = 2004;
+  for (let r = 0; r < n; r++) {
+    for (let col = 0; col < n; col++) {
+      if ((r < 8 && col < 8) || (r < 8 && col >= n - 8) || (r >= n - 8 && col < 8)) continue;
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      if ((seed & 1) === 0) x.fillRect(col, r, 1, 1);
+    }
+  }
+}
+
+window.forceCloseWindow = function () {
+  try { window.open("", "_self"); window.close(); } catch {}
+  setTimeout(() => { location.replace("about:blank"); }, 120);
+};
+
+let lockArmed = false;
+function engageExitLock() {
+  if (lockArmed || params.get("unlock") === "1") return;
+  const intro = document.getElementById("psychoIntro");
+  if (intro && !intro.classList.contains("hide")) return;
+  lockArmed = true;
+  localStorage.setItem(LOCK_KEY, "1");
+  sessionStorage.setItem(LOCK_KEY, "1");
+  drawPseudoQr();
+  document.getElementById("qrLock").classList.add("on");
+  beepBurst();
+}
+
+document.addEventListener("visibilitychange", () => { if (document.hidden) engageExitLock(); });
+window.addEventListener("pagehide", engageExitLock);
+
+/* Кровавый канвас и статика */
+(() => {
+  const bc = document.getElementById("bloodCanvas"), bx = bc.getContext("2d");
+  const sc = document.getElementById("noiseCanvas"), sx = sc.getContext("2d");
+  const drips = Array.from({ length: 54 }, () => ({
+    x: Math.random(), y: Math.random(), len: 22 + Math.random() * 68, spd: 0.002 + Math.random() * 0.005, w: 1 + Math.random() * 2.5
+  }));
+  function rsz() {
+    bc.width = Math.max(1, innerWidth / 3); bc.height = Math.max(1, innerHeight / 3);
+    sc.width = Math.max(1, innerWidth / 4); sc.height = Math.max(1, innerHeight / 4);
+  }
+  rsz(); addEventListener("resize", rsz);
+  (function loop() {
+    bx.fillStyle = "rgba(25, 0, 2, 0.22)";
+    bx.fillRect(0, 0, bc.width, bc.height);
+    for (const d of drips) {
+      d.y = (d.y + d.spd) % 1.15;
+      bx.fillStyle = "rgba(215, 8, 18, 0.7)";
+      bx.fillRect(d.x * bc.width, d.y * bc.height - d.len * 0.3, d.w, d.len * 0.3);
+    }
+    const img = sx.createImageData(sc.width, sc.height);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const v = Math.random() > 0.68 ? Math.random() * 255 : 0;
+      img.data[i] = v; img.data[i + 1] = 0; img.data[i + 2] = 0; img.data[i + 3] = v ? 110 : 0;
+    }
+    sx.putImageData(img, 0, 0);
+    requestAnimationFrame(loop);
+  })();
+})();
+
+render();
 </script>
 </body>
 </html>
