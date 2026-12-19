@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="uk">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -575,7 +575,7 @@ input {
 <div class="psycho-toast" id="psychoToast">
   <div class="psycho-toast__box">
     <img class="psycho-toast__img" src="psycho.jpg" alt="" onerror="this.style.display='none'">
-    <div class="psycho-toast__kicker" id="toastKicker">ПОЗДРАВЛЕНИЕ // 01</div>
+    <div class="psycho-toast__kicker" id="toastKicker">ПРИВІТАННЯ // 01</div>
     <div class="psycho-toast__msg" id="toastMsg"></div>
     <button type="button" class="btn" onclick="closePsychoToast()">ДАЛЬШЕ</button>
   </div>
@@ -589,8 +589,8 @@ input {
   <div class="intro__box">
     <h1 class="intro__title">Я ПСИХ. Я НА ТЕБЕ ЧЕКАВ.</h1>
     <div class="intro__sub">
-      У меня расстройство, и ты сам открыл эту дверь.<br>
-      Один выход со страницы — и сессия будет убита.
+      У мене розлад, і ти сам відчинив ці двері.<br>
+      Один вихід зі сторінки — і сесію буде вбито.
     </div>
     <button type="button" class="btn" onclick="enterQuest()">УВІЙТИ</button>
   </div>
@@ -602,7 +602,7 @@ input {
   <div class="qr-lock__box">
     <h2 class="qr-lock__title">ВИХІД ЗАФІКСОВАНО</h2>
     <div style="font-size:13px;line-height:1.6;color:#ffd4d4">
-      Сессия убита после 1-го выхода. Закрой окно и зайди заново через QR.
+      Сесію вбито після 1-го виходу. Закрий вікно і зайди заново через QR.
     </div>
     <div class="qr-lock__qr"><canvas id="qrLockCanvas" width="21" height="21"></canvas></div>
     <button type="button" class="btn" onclick="forceCloseWindow()">ЗАКРИТИ ВІКНО</button>
@@ -945,10 +945,10 @@ function showPsychoCongrats(taskId, isFinal) {
   const kicker = document.getElementById("toastKicker");
   const msg = document.getElementById("toastMsg");
   if (!el || !kicker || !msg) return;
-  kicker.textContent = isFinal ? "ФИНАЛЬНЫЙ ОТВЕТ ПСИХА" : `ПОЗДРАВЛЕНИЕ ОТ ПСИХА // ${taskId}`;
+  kicker.textContent = isFinal ? "ФІНАЛЬНА ВІДПОВІДЬ ПСИХА" : `ПРИВІТАННЯ ВІД ПСИХА // ${taskId}`;
   msg.textContent = isFinal
-    ? "Ты дошёл до конца. Значит, расстройство теперь общее."
-    : (PSYCHO_CONGRATS[taskId] || "Ключ принят. Не останавливайся.");
+    ? "Ти дійшов до кінця. Отже, розлад тепер спільний."
+    : (PSYCHO_CONGRATS[taskId] || "Ключ прийнято. Не зупиняйся.");
   el.classList.add("on");
   if (typeof beepBurst === "function") beepBurst();
   clearTimeout(toastTimer);
@@ -1000,8 +1000,8 @@ function triggerRickroll() {
         allowfullscreen
       ></iframe>
       <div class="rick-note">
-        Поздравляем с зачислением. Если плеер не грузится —
-        <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank" rel="noopener" style="color:#fff">открыть напрямую</a>.
+        Вітаємо із зарахуванням. Якщо плеєр не вантажиться —
+        <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank" rel="noopener" style="color:#fff">відкрити напряму</a>.
       </div>
     </div>
   `;
@@ -1024,7 +1024,7 @@ function renderPsychoFinaleHtml() {
   `;
 }
 
-// Подменяем обработку верного ответа, чтобы после вспышки шло поздравление, а на 5/5 — финальный ответ психа
+// Подменяем обработку верного ответа, чтобы после вспышки шло поздравление, а на 5/5 — финальный відповідь психа
 window.checkAns = async function () {
   const inp = document.getElementById("ans");
   const t = TASKS[idx];
@@ -1044,11 +1044,11 @@ window.checkAns = async function () {
   } else {
     if (typeof tone === "function") tone(210, 0.25, "sawtooth", 0.24);
     const err = document.getElementById("err");
-    if (err) err.textContent = "НЕВІРНО. ОН СЛЫШИТ ОШИБКУ.";
+    if (err) err.textContent = "НЕВІРНО. ОН СЛЫШИТ помилку.";
   }
 };
 
-// Оборачиваем render(), чтобы при 5/5 внизу (или по кнопке ФИНАЛ) показывался ответ психа
+// Оборачиваем render(), чтобы при 5/5 внизу (или по кнопке ФИНАЛ) показывался відповідь психа
 if (typeof render === "function" && !window.__psychoRenderWrapped) {
   window.__psychoRenderWrapped = true;
   const origRender = render;
@@ -1058,7 +1058,7 @@ if (typeof render === "function" && !window.__psychoRenderWrapped) {
     const stage = document.getElementById("stage");
     if (!stage) return;
     if (done.length >= TASKS.length) {
-      if (prog) prog.textContent = `ПРОЙДЕНО: ${done.length} / ${TASKS.length} // ОТВЕТ ПОЛУЧЕН`;
+      if (prog) prog.textContent = `ПРОЙДЕНО: ${done.length} / ${TASKS.length} // ВІДПОВІДЬ ОТРИМАНО`;
       if (!stage.querySelector(".psycho-finale")) {
         stage.insertAdjacentHTML("beforeend", renderPsychoFinaleHtml());
       }
