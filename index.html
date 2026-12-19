@@ -387,6 +387,27 @@ input {
     white-space: pre-line;
   }
 
+
+  .rick-box {
+    margin-top: 14px;
+    border: 1px solid rgba(255, 110, 110, 0.55);
+    background: #070001;
+    padding: 12px;
+  }
+  .rick-frame {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    display: block;
+    background: #000;
+  }
+  .rick-note {
+    margin-top: 10px;
+    font-size: 11.5px;
+    color: #ffb8b8;
+    line-height: 1.5;
+  }
+
 </style>
 </head>
 <body>
@@ -781,18 +802,64 @@ function closePsychoToast() {
   if (typeof render === "function") render();
 }
 
+
+function playRickSynth() {
+  const ctx = typeof ctxAudio === "function" ? ctxAudio() : null;
+  if (!ctx) return;
+  const notes = [
+    [293.66, 0.14], [329.63, 0.14], [440.00, 0.14], [329.63, 0.14],
+    [554.37, 0.24], [554.37, 0.24], [493.88, 0.34],
+    [293.66, 0.14], [329.63, 0.14], [440.00, 0.14], [329.63, 0.14],
+    [493.88, 0.24], [493.88, 0.24], [440.00, 0.24], [392.00, 0.18]
+  ];
+  let t = ctx.currentTime + 0.05;
+  for (const [f, d] of notes) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "square";
+    o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.exponentialRampToValueAtTime(0.11, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + d + 0.02);
+    t += d + 0.03;
+  }
+}
+
+function triggerRickroll() {
+  playRickSynth();
+  const slot = document.getElementById("rickSlot");
+  if (!slot) return;
+  slot.innerHTML = `
+    <div class="rick-box">
+      <iframe
+        class="rick-frame"
+        src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0"
+        title="Company Onboarding"
+        allow="autoplay; encrypted-media; picture-in-picture"
+        allowfullscreen
+      ></iframe>
+      <div class="rick-note">
+        Поздравляем с зачислением. Если плеер не грузится —
+        <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank" rel="noopener" style="color:#fff">открыть напрямую</a>.
+      </div>
+    </div>
+  `;
+}
+
 function renderPsychoFinaleHtml() {
   return `
     <div class="psycho-finale">
-      <div class="tag" style="margin-bottom:10px">ОТВЕТ // КРИПЕР 2004</div>
-      <h2 class="psycho-finale__title">ТЫ ДОШЁЛ. ЗРЯ.</h2>
-      <div class="psycho-finale__body">Все пять узлов закрыты. Но ответа нет — есть только я.
-Я не искал умного. Мне нужен был тот, кто досидит до тишины.
-Закрой вкладку. Если вернёшься — я уже буду ждать в следующем кадре.</div>
+      <div class="tag" style="margin-bottom:10px">КАДРОВЫЙ ОТДЕЛ // 3301</div>
+      <h2 class="psycho-finale__title">МЫ ГОТОВЫ ВЗЯТЬ ТЕБЯ В КОМПАНИЮ</h2>
+      <div class="psycho-finale__body">Ты прошёл все пять узлов. Нам нужны такие — упрямые, без лишних вопросов и с расшатанными нервами.
+Твой контракт уже подписан кровью в соседней комнате.
+Забери свой приветственный брифинг ниже.</div>
       <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-        <button type="button" class="btn ghost" onclick="if(typeof playCreepyMorse==='function')playCreepyMorse('-.- . ... - .-. . .-..')">ПОСЛУШАТЬ ФИНАЛ</button>
-        <button type="button" class="btn" onclick="idx=0;render()">ВЕРНУТЬСЯ К УЗЛАМ</button>
+        <button type="button" class="btn" onclick="triggerRickroll()">ПОЛУЧИТЬ ОФФЕР</button>
+        <button type="button" class="btn ghost" onclick="idx=0;render()">ВЕРНУТЬСЯ К УЗЛАМ</button>
       </div>
+      <div id="rickSlot"></div>
     </div>
   `;
 }
