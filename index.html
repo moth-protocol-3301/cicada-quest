@@ -483,6 +483,58 @@ input {
     box-shadow: 0 0 48px rgba(255, 16, 32, 0.95);
   }
 
+
+  body.fx-pulse .crt-scan {
+    transform: scale(1.04);
+    filter: contrast(1.35) saturate(1.45);
+    transition: transform 0.18s ease, filter 0.18s ease;
+  }
+  body.fx-pulse .panel {
+    box-shadow: 0 0 95px rgba(255, 0, 24, 0.85);
+  }
+  body.fx-pulse .title {
+    text-shadow: -3px 0 rgba(255, 25, 55, 0.9), 3px 0 rgba(0, 220, 255, 0.55);
+  }
+  .crt-board-wrap.fx-tear::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 38%;
+    height: 11px;
+    background: linear-gradient(90deg, transparent, rgba(255, 45, 75, 0.55), rgba(140, 220, 255, 0.45), transparent);
+    transform: translateX(7px);
+    pointer-events: none;
+    z-index: 4;
+    animation: chessTear 0.34s steps(2, end) 1;
+  }
+  @keyframes chessTear {
+    0% { transform: translateX(-8px); opacity: 0.9; }
+    50% { transform: translateX(9px); opacity: 0.65; }
+    100% { transform: translateX(0); opacity: 0; }
+  }
+  .offer-timeout {
+    position: fixed;
+    inset: 0;
+    z-index: 996;
+    background: #030001;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "VT323", monospace;
+    font-size: clamp(32px, 7vw, 60px);
+    color: #ffd0d0;
+    letter-spacing: 0.08em;
+  }
+  .offer-timeout::after {
+    content: "_";
+    margin-left: 4px;
+    animation: cursorBlink 0.55s steps(1, end) infinite;
+  }
+  @keyframes cursorBlink {
+    50% { opacity: 0; }
+  }
+
 </style>
 </head>
 <body>
@@ -1039,6 +1091,128 @@ if (typeof render === "function" && !window.__psychoRenderWrapped) {
       spawnBloodStreak();
       setTimeout(() => origEnter(), 190);
     };
+  }
+})();
+</script>
+<script>
+(function installHorrorFxPack() {
+  const DEFAULT_TITLE = "KRIPER 2004 // СЛУХАЄ";
+  let wrongStreak = 0;
+
+  function setTabTitle() {
+    const locked = localStorage.getItem("k2004_exit_locked_v1") === "1" ||
+      document.getElementById("qrLock")?.classList.contains("on");
+    document.title = locked ? "СЕСІЮ ВБИТО" : DEFAULT_TITLE;
+  }
+  setTabTitle();
+  setInterval(setTabTitle, 1200);
+
+  // Рассинхрон на шахматах (03)
+  setInterval(() => {
+    const board = document.querySelector(".crt-board-wrap");
+    if (!board) return;
+    board.classList.add("fx-tear");
+    setTimeout(() => board.classList.remove("fx-tear"), 380);
+  }, 7200);
+
+  // Кровь на кнопке ОТРИМАТИ ОФЕР
+  function attachOfferBlood() {
+    const finale = document.querySelector(".psycho-finale");
+    if (!finale) return;
+    const btns = [...finale.querySelectorAll("button.btn")];
+    const offerBtn = btns.find(b => /ОФЕР/i.test(b.textContent || ""));
+    if (!offerBtn) return;
+    offerBtn.classList.add("btn-blood-drip");
+    if (!offerBtn.querySelector(".drip-mid")) {
+      const mid = document.createElement("span");
+      mid.className = "drip-mid";
+      mid.setAttribute("aria-hidden", "true");
+      offerBtn.appendChild(mid);
+    }
+  }
+
+  // Провалы громкости и хвост в морзянке
+  if (typeof playCreepyMorse === "function" && !window.__morseFxWrapped) {
+    window.__morseFxWrapped = true;
+    const origMorse = playCreepyMorse;
+    playCreepyMorse = function (pattern) {
+      origMorse(pattern);
+      const ctx = typeof ctxAudio === "function" ? ctxAudio() : null;
+      if (!ctx) return;
+      const t = ctx.currentTime + 2.85;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(620, t);
+      o.frequency.exponentialRampToValueAtTime(140, t + 0.55);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.11, t + 0.06);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + 0.58);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + 0.6);
+    };
+  }
+
+  // Ложный таймаут с курсором перед финальным экраном компании
+  if (typeof showPsychoCongrats === "function" && !window.__offerTimeoutWrapped) {
+    window.__offerTimeoutWrapped = true;
+    const origCongrats = showPsychoCongrats;
+    showPsychoCongrats = function (taskId, isFinal) {
+      if (!isFinal) {
+        origCongrats(taskId, isFinal);
+        return;
+      }
+      const overlay = document.createElement("div");
+      overlay.className = "offer-timeout";
+      overlay.textContent = "ПЕРЕВІРКА ДОСЬЄ";
+      document.body.appendChild(overlay);
+      if (typeof tone === "function") tone(95, 0.18, "square", 0.18);
+      setTimeout(() => {
+        overlay.remove();
+        origCongrats(taskId, isFinal);
+        setTimeout(attachOfferBlood, 60);
+      }, 1250);
+    };
+  }
+
+  // Пульс при проверке + тихий отклик на 3-й ошибке
+  if (typeof checkAns === "function" && !window.__checkFxWrapped) {
+    window.__checkFxWrapped = true;
+    const origCheck = checkAns;
+    checkAns = async function () {
+      const inp = document.getElementById("ans");
+      const prevDoneLen = Array.isArray(done) ? done.length : 0;
+      document.body.classList.add("fx-pulse");
+      if (typeof tone === "function") tone(115, 0.22, "sawtooth", 0.14);
+      await new Promise(r => setTimeout(r, 280));
+      await origCheck();
+      setTimeout(() => document.body.classList.remove("fx-pulse"), 220);
+
+      const nowDoneLen = Array.isArray(done) ? done.length : 0;
+      if (nowDoneLen === prevDoneLen) {
+        wrongStreak += 1;
+        if (wrongStreak >= 3 && inp) {
+          wrongStreak = 0;
+          const oldPh = inp.placeholder;
+          inp.placeholder = "Він бачить, як ти стираєш";
+          if (typeof tone === "function") tone(68, 0.45, "sine", 0.24);
+          setTimeout(() => { inp.placeholder = oldPh; }, 2400);
+        }
+      } else {
+        wrongStreak = 0;
+      }
+    };
+  }
+
+  if (typeof render === "function" && !window.__renderFxWrapped) {
+    window.__renderFxWrapped = true;
+    const origRender = render;
+    render = function () {
+      origRender();
+      attachOfferBlood();
+      setTabTitle();
+    };
+    attachOfferBlood();
   }
 })();
 </script>
