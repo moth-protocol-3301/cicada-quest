@@ -1,330 +1,503 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3301</title>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3301 // KRIPER NODE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=JetBrains+Mono:wght@400;600;700&family=VT323&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#050608;--panel:rgba(13,15,20,.74);--border:rgba(255,255,255,.14);--text:#eef1f6;--muted:#9aa3b2;--danger:#ff4d4d}
-*{box-sizing:border-box}html,body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:"Space Grotesk",sans-serif;overflow-x:hidden;user-select:none}
-#bg,#cicada{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#bg{z-index:0}#cicada{z-index:1;opacity:.45}
-.walrus{position:fixed;top:50%;transform:translateY(-50%);width:128px;z-index:3;border:1px solid var(--border);border-radius:16px;padding:8px;background:rgba(12,14,19,.8);backdrop-filter:blur(14px)}
-.walrus.l{left:14px}.walrus.r{right:14px}.walrus svg{width:100%;height:88px;border-radius:10px;background:#090b0f}
-.walrus button{width:100%;margin-top:8px;padding:7px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.06);color:var(--text);font:10px "JetBrains Mono",monospace;cursor:pointer}
-@media(max-width:1020px){.walrus{display:none}}
-.shell{position:relative;z-index:2;min-height:100vh;display:grid;place-items:center;padding:24px 16px}
-.card{width:100%;max-width:720px;border-radius:24px;padding:30px;background:var(--panel);border:1px solid var(--border);backdrop-filter:blur(22px);box-shadow:0 30px 90px rgba(0,0,0,.78)}
-.top{display:flex;justify-content:space-between;gap:12px;margin-bottom:16px}
-.badge{font:11px/1 "JetBrains Mono",monospace;letter-spacing:.18em;color:var(--muted);padding:7px 12px;border-radius:999px;border:1px solid var(--border)}
-.manifest{font-size:15.5px;line-height:1.72;padding:16px 18px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);margin-bottom:20px}
-.cipher{font:15px "JetBrains Mono",monospace;letter-spacing:.12em;padding:14px;border-radius:14px;background:#07090d;border:1px solid var(--border);margin:12px 0 16px;word-break:break-word}
-.row{display:flex;gap:10px;flex-wrap:wrap}input{flex:1;min-width:190px;padding:13px 15px;border-radius:14px;border:1px solid var(--border);background:#090b10;color:#fff;font:14px "JetBrains Mono",monospace}
-.btn{padding:13px 20px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:#f2f5f9;color:#07090d;font-weight:600;cursor:pointer}
-.btn.ghost{background:transparent;color:var(--text)}.err{min-height:20px;margin-top:10px;color:var(--danger);font-size:13px}
-.foot{margin-top:20px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font:12px "JetBrains Mono",monospace;color:var(--muted)}
-body.banned .shell,body.banned .walrus,body.banned #bg,body.banned #cicada{display:none!important}
-.ban{display:none;position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 40%,#9b0c0c,#2b0202 80%);align-items:center;justify-content:center;text-align:center;padding:28px}
-body.banned .ban{display:flex}.ban div{font-family:"Caveat",cursive;font-size:clamp(46px,9vw,112px);line-height:1.04;color:#fff3f3;max-width:1120px}
+:root {
+  --bg-blood: #180203;
+  --blood-mid: #4e0509;
+  --blood-bright: #9c0b12;
+  --panel: rgba(14, 3, 5, 0.86);
+  --line: rgba(255, 72, 72, 0.34);
+  --ink: #ffeaea;
+  --muted: #d19a9a;
+  --acid: #ff3b3b;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at 50% 25%, var(--blood-bright) 0%, var(--blood-mid) 45%, var(--bg-blood) 100%);
+  color: var(--ink);
+  font-family: "JetBrains Mono", monospace;
+  overflow-x: hidden;
+  image-rendering: pixelated;
+}
+#bloodCanvas, #noiseCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#bloodCanvas { z-index: 0; opacity: 0.72; }
+#noiseCanvas { z-index: 1; opacity: 0.22; mix-blend-mode: screen; }
+.crt {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(to bottom, rgba(0,0,0,.42) 0 2px, transparent 2px 5px),
+    radial-gradient(circle at 50% 50%, transparent 42%, rgba(0,0,0,.86) 100%);
+}
+.walrus {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 136px;
+  z-index: 4;
+  border: 1px solid var(--line);
+  background: rgba(18, 2, 4, 0.9);
+  padding: 8px;
+  box-shadow: 0 0 36px rgba(156, 11, 18, 0.45);
+}
+.walrus.l { left: 12px; }
+.walrus.r { right: 12px; }
+.walrus svg { width: 100%; height: 92px; display: block; background: #090102; border: 1px solid rgba(255,72,72,.2); }
+.walrus button {
+  width: 100%;
+  margin-top: 8px;
+  padding: 7px 6px;
+  border: 1px solid var(--line);
+  background: #2b0407;
+  color: var(--ink);
+  font: 700 10px/1 "JetBrains Mono", monospace;
+  cursor: pointer;
+}
+.walrus button:hover { background: #6b080e; }
+@media (max-width: 1060px) { .walrus { display: none; } }
 
-  body.kriper-mode {
-    image-rendering: pixelated;
-    background: #040705 !important;
-  }
-  body.kriper-mode .card {
-    border-radius: 0 !important;
-    border-color: rgba(120, 255, 165, 0.35) !important;
-    background: rgba(4, 10, 7, 0.9) !important;
-    box-shadow: 0 0 0 1px rgba(0, 255, 120, 0.14), 0 24px 70px rgba(0, 0, 0, 0.9) !important;
-  }
-  .kriper-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 4;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.2s ease;
-    background:
-      repeating-linear-gradient(
-        to bottom,
-        rgba(0, 0, 0, 0.38) 0px,
-        rgba(0, 0, 0, 0.38) 2px,
-        transparent 2px,
-        transparent 5px
-      ),
-      radial-gradient(circle at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.78) 100%);
-  }
-  body.kriper-mode .kriper-overlay {
-    opacity: 1;
-  }
-  .kriper-bar {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin: 0 0 16px;
-  }
-  .k-btn {
-    padding: 7px 11px;
-    border: 1px solid rgba(130, 255, 175, 0.35);
-    background: #07120c;
-    color: #b7ffcf;
-    font: 11px/1 "JetBrains Mono", monospace;
-    letter-spacing: 0.08em;
-    cursor: pointer;
-  }
-  .k-btn.active {
-    background: #b7ffcf;
-    color: #041008;
-    font-weight: 700;
-  }
-  .k-screen {
-    display: none;
-    margin: 0 0 18px;
-    padding: 14px;
-    border: 1px solid rgba(130, 255, 175, 0.28);
-    font: 12.5px/1.55 "JetBrains Mono", monospace;
-    white-space: pre-wrap;
-    overflow: hidden;
-  }
-  body.kriper-mode .k-screen.active {
-    display: block;
-  }
-  .k-screen.bsod {
-    background: #0b24b8;
-    color: #eef3ff;
-    border-color: #8aa4ff;
-  }
-  .k-screen.archive {
-    background: #050806;
-    color: #9ef5b8;
-  }
-  .k-screen.chess {
-    background: #07163b;
-    color: #dce8ff;
-  }
-  .k-screen.matrix {
-    background: #040605;
-    color: #46f286;
-    max-height: 150px;
-  }
+.wrap {
+  position: relative;
+  z-index: 3;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px 14px;
+}
+.panel {
+  width: 100%;
+  max-width: 780px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: 0 0 0 1px rgba(255,0,0,.12), 0 28px 90px rgba(0,0,0,.92);
+  padding: 24px;
+}
+.hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: nowrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.pill {
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  background: rgba(90, 6, 11, 0.45);
+  color: #ffd1d1;
+}
+.manifest {
+  margin: 16px 0 18px;
+  padding: 16px;
+  border-left: 3px solid var(--acid);
+  background: rgba(45, 2, 5, 0.55);
+  font-size: 13.5px;
+  line-height: 1.72;
+  color: #ffecec;
+}
+.tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.tab {
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  background: #190204;
+  color: var(--muted);
+  font: 600 11px/1 "JetBrains Mono", monospace;
+  cursor: pointer;
+}
+.tab.active {
+  background: var(--acid);
+  color: #140002;
+  border-color: #ff9a9a;
+  font-weight: 700;
+}
+.tab.done {
+  border-color: rgba(255, 190, 190, 0.55);
+  color: #fff;
+}
+.task-title {
+  font-family: "VT323", monospace;
+  font-size: 30px;
+  letter-spacing: 0.04em;
+  margin: 0 0 8px;
+  color: #fff;
+}
+.cipher {
+  white-space: pre-wrap;
+  padding: 15px;
+  background: #090102;
+  border: 1px solid rgba(255, 72, 72, 0.28);
+  font-size: 13px;
+  line-height: 1.6;
+  color: #ffc7c7;
+  margin-bottom: 12px;
+}
+.hint { font-size: 11.5px; color: var(--muted); margin-bottom: 12px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+input {
+  flex: 1;
+  min-width: 190px;
+  padding: 12px 14px;
+  background: #0b0102;
+  border: 1px solid var(--line);
+  color: #fff;
+  font: 13px "JetBrains Mono", monospace;
+}
+input:focus { outline: none; border-color: #ff7b7b; }
+.btn {
+  padding: 12px 16px;
+  border: 1px solid #ff8c8c;
+  background: #7d080f;
+  color: #fff;
+  font: 700 12px/1 "JetBrains Mono", monospace;
+  cursor: pointer;
+}
+.btn:hover { background: #b50d17; }
+.btn.ghost { background: #190204; border-color: var(--line); color: #ffd4d4; }
+.err { min-height: 20px; margin-top: 9px; font-size: 12px; color: #ff6b6b; }
+.ftr {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--muted);
+}
 
+.screamer {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: radial-gradient(circle at 50% 45%, #b80710 0%, #3a0104 75%, #090001 100%);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 26px;
+}
+.screamer.on {
+  display: flex;
+  animation: gorePulse 0.14s infinite alternate;
+}
+.screamer__txt {
+  max-width: 1060px;
+  font-family: "VT323", monospace;
+  font-size: clamp(38px, 8vw, 92px);
+  line-height: 1.02;
+  color: #fff2f2;
+  text-shadow: 0 0 28px #ff0000, -4px 0 #000, 4px 0 #380000;
+}
+@keyframes gorePulse {
+  from { transform: scale(1) skewX(0deg); filter: contrast(1.2); }
+  to   { transform: scale(1.025) skewX(-1deg); filter: contrast(1.85) brightness(1.18); }
+}
 
-  .blood-flash {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 950;
-    background: radial-gradient(circle at 50% 45%, #8b0707 0%, #260202 82%);
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 28px;
-    pointer-events: none;
-  }
-  .blood-flash.show {
-    display: flex;
-    animation: bloodPulse 0.22s infinite alternate;
-  }
-  .blood-flash__msg {
-    font-family: "JetBrains Mono", monospace;
-    font-size: clamp(22px, 5vw, 48px);
-    line-height: 1.3;
-    color: #ffe5e5;
-    text-shadow: 0 0 24px rgba(255, 40, 40, 0.9), 3px 0 0 #000;
-    max-width: 920px;
-    letter-spacing: 0.04em;
-  }
-  @keyframes bloodPulse {
-    from { filter: contrast(1.1) brightness(0.92); transform: scale(1); }
-    to   { filter: contrast(1.6) brightness(1.15); transform: scale(1.015); }
-  }
-  .video-task-box {
-    margin: 10px 0 14px;
-    padding: 12px 14px;
-    border: 1px solid rgba(255, 70, 70, 0.35);
-    background: rgba(18, 4, 6, 0.85);
-    font: 12.5px/1.55 "JetBrains Mono", monospace;
-    color: #ffd6d6;
-    white-space: pre-wrap;
-  }
+.soft-ban {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: radial-gradient(circle at 50% 45%, #8d080f, #280103 82%);
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 22px;
+  text-align: center;
+  padding: 24px;
+}
+.soft-ban.on { display: flex; }
+.soft-ban__txt {
+  font-family: "Caveat", cursive;
+  font-size: clamp(42px, 8.5vw, 102px);
+  line-height: 1.05;
+  color: #fff2f2;
+  max-width: 1060px;
+}
+</style>
+</head>
+<body>
+<canvas id="bloodCanvas"></canvas>
+<canvas id="noiseCanvas"></canvas>
+<div class="crt"></div>
 
-</style></head><body>
+<aside class="walrus l">
+  <svg viewBox="0 0 160 110"><ellipse cx="82" cy="68" rx="46" ry="26" fill="#3a070b" stroke="#ff6b6b"/><circle cx="62" cy="52" r="18" fill="#540c12" stroke="#ffb3b3"/><circle cx="56" cy="48" r="2.8" fill="#fff"/><path d="M55 62 L52 86 M68 62 L71 86" stroke="#ffe5e5" stroke-width="4" stroke-linecap="round"/></svg>
+  <button type="button" onclick="walrusRoar()">МОРЖ L // ЗВУК</button>
+</aside>
+<aside class="walrus r">
+  <svg viewBox="0 0 160 110"><ellipse cx="82" cy="68" rx="46" ry="26" fill="#3a070b" stroke="#ff6b6b"/><circle cx="62" cy="52" r="18" fill="#540c12" stroke="#ffb3b3"/><circle cx="56" cy="48" r="2.8" fill="#fff"/><path d="M55 62 L52 86 M68 62 L71 86" stroke="#ffe5e5" stroke-width="4" stroke-linecap="round"/></svg>
+  <button type="button" onclick="walrusRoar()">МОРЖ R // ЗВУК</button>
+</aside>
 
-<div class="blood-flash" id="bloodFlash">
-  <div class="blood-flash__msg" id="bloodFlashMsg"></div>
+<div class="screamer" id="screamer"><div class="screamer__txt" id="screamerTxt"></div></div>
+
+<div class="soft-ban" id="softBan">
+  <div class="soft-ban__txt">Не треба було через ChatGPT списувати, для цього придумані музеї</div>
+  <button type="button" class="btn" onclick="closeSoftBan()">ПОВЕРНУТИСЬ У КВЕСТ</button>
 </div>
 
+<main class="wrap">
+  <section class="panel">
+    <header class="hdr">
+      <span class="pill">3301 // KRIPER</span>
+      <span class="pill" id="stepPill">УЗЕЛ 01 / 05</span>
+    </header>
 
-<div class="kriper-overlay" id="kriperOverlay"></div>
-<div class="kriper-bar" id="kriperBar">
-  <button type="button" class="k-btn" id="toggleKriper" onclick="toggleKriper()">KRIPER // OFF</button>
-  <button type="button" class="k-btn" onclick="setKriperScene('archive')">АРХІВ</button>
-  <button type="button" class="k-btn" onclick="setKriperScene('bsod')">BSOD</button>
-  <button type="button" class="k-btn" onclick="setKriperScene('chess')">ШАХИ</button>
-  <button type="button" class="k-btn" onclick="setKriperScene('matrix')">0101</button>
-</div>
-<div class="k-screen archive" id="kSceneArchive">1. Сомневайся
-2. Архив молчит о случившемся
-3. Остались воспоминания единиц
-4. Рукописи шифровали
-   ещё неизвестным способом
-5. Теперь всё очевидно:
-   В архиве нет искомого единства</div>
-<div class="k-screen bsod" id="kSceneBsod">Я здесь впервые, но уже знаю, что будет дальше.
-Прошлое, которого не было, оставило след в моей памяти.
-Я оказался там, откуда никогда не уходил.
-Спасибо,</div>
-<div class="k-screen chess" id="kSceneChess">ХОД БЕЛЫХ
-8  r . b q k b . r
-7  p p p . . p p p
-6  . . . p . . . .
-5  . . . . P . . .
-4  . . . P . . . .
-3  . . N . . . . .
-2  P P P . . P P P
-1  R . B Q K B N R
-   a b c d e f g h</div>
-<div class="k-screen matrix" id="kSceneMatrix"></div>
+    <div class="manifest">Ти знайшов те, чого не повинен був шукати. Більшість людей бачать лише те, що лежить на поверхні. Але справжні відповіді приховані глибше. Ми не шукаємо найсильніших. Ми не шукаємо найрозумніших. Ми шукаємо тих, хто здатний помічати те, що інші ігнорують. Кожна загадка має відповідь. Кожна відповідь веде до наступного питання. Не довіряй очевидному. Не поспішай. Дивись уважніше. Якщо ти готовий продовжити, знайди перший ключ. Початок уже поруч.</div>
+    <div class="tabs" id="tabs"></div>
+    <div id="stage"></div>
 
-<canvas id="bg"></canvas><canvas id="cicada"></canvas>
-<aside class="walrus l"><svg viewBox="0 0 160 110"><ellipse cx="82" cy="68" rx="46" ry="26" fill="#252b36" stroke="#9aa3b2"/><circle cx="62" cy="52" r="18" fill="#323a48" stroke="#d0d7e2"/><circle cx="56" cy="48" r="2.5" fill="#fff"/><path d="M55 62 L52 86 M68 62 L71 86" stroke="#eef1f6" stroke-width="4" stroke-linecap="round"/></svg><button onclick="walrusSound()">Морж L // Звук</button></aside>
-<aside class="walrus r"><svg viewBox="0 0 160 110"><ellipse cx="82" cy="68" rx="46" ry="26" fill="#252b36" stroke="#9aa3b2"/><circle cx="62" cy="52" r="18" fill="#323a48" stroke="#d0d7e2"/><circle cx="56" cy="48" r="2.5" fill="#fff"/><path d="M55 62 L52 86 M68 62 L71 86" stroke="#eef1f6" stroke-width="4" stroke-linecap="round"/></svg><button onclick="walrusSound()">Морж R // Звук</button></aside>
-<div class="ban"><div>Не треба було через ChatGPT списувати, для цього придумані музеї</div></div>
-<main class="shell"><section class="card">
-<div class="top"><span class="badge">CICADA // 3301</span><span class="badge" id="badge">ШАР 01 / 05</span></div>
-<div class="manifest">Ти знайшов те, чого не повинен був шукати. Більшість людей бачать лише те, що лежить на поверхні. Але справжні відповіді приховані глибше. Ми не шукаємо найсильніших. Ми не шукаємо найрозумніших. Ми шукаємо тих, хто здатний помічати те, що інші ігнорують. Кожна загадка має відповідь. Кожна відповідь веде до наступного питання. Не довіряй очевидному. Не поспішай. Дивись уважніше. Якщо ти готовий продовжити, знайди перший ключ. Початок уже поруч.</div>
-<div id="stage"></div>
-<div class="foot"><span>ПРОГРЕС: <strong id="prog">0</strong> / 5</span><span id="exitsTag">ВИХОДІВ: 0 / 2</span></div>
-</section></main>
+    <footer class="ftr">
+      <span id="scoreTxt">ПРОЙДЕНО: 0 / 5</span>
+      <span id="exitTxt">ВИХОДІВ: 0 / 2</span>
+      <button type="button" class="btn ghost" onclick="beepPack()">ПИСК</button>
+    </footer>
+  </section>
+</main>
+
 <script>
-const HASHES=["f5cfcb570b7edac2ed16e1a025d50155d6148de7397f4068790cdfc142300070", "1ff249cc6b704df7875a549a09a8821ba49cf2052770ed7fc3b9830866cac546", "07f15cde5b181425db8524becd96263d600c9652c7de5b89fe1a644f8fd0724b", "7844376961619d0c3261ef6805c3a7c94dc48b6b9db2a4d27830a96793b73f86", "14cc3e8d95ceb60a76c5ffeb1fff0c8bff88ae7dc735a6e02d6e162cf3c2d6cc"];
-const LAYERS=[
-  {t:"Шар 01 — Кадр",c:"7F 4E 45 58 55 53"},
-  {t:"Шар 02 — Артефакт",c:"SIG // [5, 12, 1, 14] // -09",dl:"clue.bmp"},
-  {t:"Шар 03 — Носій",c:"-.- . ... - .-. . .-..",m:"-.- . ... - .-. . .-.."},
-  {t:"Шар 04 — Інверсія",c:"REV // 3033-aet"},
-  {t:"Шар 05 — Вектор",c:"VECTOR // 16-9-12-12-1-18"}
-];
-const BK="c3301_ban",EK="c3301_exits",DK="c3301_depth";
-let depth=Math.min(5,Math.max(0,parseInt(localStorage.getItem(DK)||"0",10)||0));
-let exits=parseInt(localStorage.getItem(EK)||"0",10)||0,armed=0;
-function kickOut(){localStorage.setItem(BK,"1");try{window.open("","_self");window.close()}catch{}setTimeout(()=>location.replace("about:blank"),120)}
-if(localStorage.getItem(BK)==="1")
-function onLeave(){if(localStorage.getItem(BK)==="1"||depth>=LAYERS.length)return;const n=Date.now();if(n-armed<900)return;armed=n;exits++;localStorage.setItem(EK,String(exits));document.getElementById("exitsTag").textContent=`ВИХОДІВ: ${exits} / 2`;if(exits>=2)kickOut()}
-document.addEventListener("visibilitychange",()=>{if(document.hidden)onLeave()});window.addEventListener("pagehide",onLeave);
-document.addEventListener("contextmenu",e=>e.preventDefault());
-async function sha(v){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v.trim().toLowerCase().replace(/\s+/g," ")));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-function walrusSound(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=window.__ac||(window.__ac=new C());if(ctx.state==="suspended")ctx.resume();const t=ctx.currentTime;[0,.32,.68].forEach((d,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();o.type="sawtooth";f.type="lowpass";f.frequency.setValueAtTime(320-i*30,t+d);o.frequency.setValueAtTime(140,t+d);o.frequency.exponentialRampToValueAtTime(65,t+d+.24);g.gain.setValueAtTime(.001,t+d);g.gain.exponentialRampToValueAtTime(.3,t+d+.03);g.gain.exponentialRampToValueAtTime(.001,t+d+.26);o.connect(f);f.connect(g);g.connect(ctx.destination);o.start(t+d);o.stop(t+d+.28)})}
-function playMorse(code){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=window.__ac||(window.__ac=new C());let t=ctx.currentTime+.05;for(const ch of code){if(ch==="."||ch==="-"){const dur=ch==="."?.11:.28,o=ctx.createOscillator(),g=ctx.createGain();o.type="triangle";o.frequency.setValueAtTime(720,t);g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+dur+.02);t+=dur+.1}else t+=.2}}
-function render(){document.getElementById("prog").textContent=depth;document.getElementById("exitsTag").textContent=`ВИХОДІВ: ${exits} / 2`;const st=document.getElementById("stage");if(depth>=LAYERS.length){document.getElementById("badge").textContent="ЗАВЕРШЕНО";st.innerHTML=`<div style="font-size:20px;font-weight:600">Вузол пройдено.</div><div class="row" style="margin-top:14px"><button class="btn ghost" onclick="depth=0;localStorage.removeItem(DK);render()">Скинути</button></div>`;return}const L=LAYERS[depth];document.getElementById("badge").textContent=`ШАР 0${depth+1} / 05`;const ex=[L.dl?`<a class="btn ghost" href="${L.dl}" download="${L.dl}">Завантажити ${L.dl}</a>`:"",L.m?`<button class="btn ghost" onclick="playMorse('${L.m}')">Сигнал</button>`:""].filter(Boolean).join("");st.innerHTML=`<div style="font-size:21px;font-weight:600">${L.t}</div><div class="cipher">${L.c}</div>${ex?`<div class="row" style="margin-bottom:12px">${ex}</div>`:""}<div class="row"><input id="ans" type="text" placeholder="Введи ключ" autocomplete="off"><button class="btn" onclick="check()">Перевірити</button></div><div class="err" id="err"></div>`;const i=document.getElementById("ans");i.addEventListener("keydown",e=>{if(e.key==="Enter")check()});i.focus()}
-async function check(){const v=document.getElementById("ans").value;if(await sha(v)===HASHES[depth]){depth++;localStorage.setItem(DK,String(depth));render()}else document.getElementById("err").textContent="Невірний ключ"}
-(()=>{const c=document.getElementById("bg"),x=c.getContext("2d"),stars=Array.from({length:140},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.4,s:Math.random()*.0008+.0002})),cc=document.getElementById("cicada"),cx=cc.getContext("2d");let w=0,h=0,t=0;const rsz=()=>{const d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;[c,cc].forEach(e=>{e.width=w*d;e.height=h*d;e.getContext("2d").setTransform(d,0,0,d,0,0)})};rsz();addEventListener("resize",rsz);(function loop(){t+=.016;x.clearRect(0,0,w,h);x.fillStyle="rgba(255,255,255,.65)";for(const s of stars){s.y=(s.y+s.s)%1;x.beginPath();x.arc(s.x*w,s.y*h,s.r,0,6.28);x.fill()}cx.clearRect(0,0,w,h);cx.save();cx.translate(w/2,h/2);cx.strokeStyle="rgba(235,235,235,.45)";cx.lineWidth=1.5;const fl=Math.sin(t*2)*.08;for(const d of[-1,1]){cx.save();cx.scale(d,1);cx.rotate(fl);cx.beginPath();cx.moveTo(8,-16);cx.bezierCurveTo(110,-85,185,-20,130,52);cx.quadraticCurveTo(60,44,8,8);cx.stroke();cx.beginPath();cx.moveTo(8,12);cx.bezierCurveTo(85,42,110,95,52,120);cx.quadraticCurveTo(22,88,8,28);cx.stroke();cx.restore()}cx.beginPath();cx.ellipse(0,18,14,56,0,0,6.28);cx.stroke();cx.beginPath();cx.ellipse(0,-42,24,11,0,0,6.28);cx.stroke();cx.restore();requestAnimationFrame(loop)})()})();
-render();
+const TASKS = [{"id": "01", "tag": "АРХИВ // 3301", "title": "Запись из повреждённого архива", "cipher": "1. Сомневайся\n2. Архив молчит о случившемся\n3. Остались воспоминания единиц\n4. Рукописи шифровали ещё неизвестным способом\n5. В архиве нет искомого единства", "hint": "Одно слово из 5-го пункта", "hash": "b76b5f26915e9ef7ce7ce52a92cbc65d839927018d2b62699cdc903e43af8809", "flash": "Я ПСИХ. У МЕНЯ РАССТРОЙСТВО. ТЫ НЕ ДОЛЖЕН БЫЛ ЭТО ОТКРЫВАТЬ.", "flash_ms": 3400}, {"id": "02", "tag": "BSOD // ПАМЯТЬ", "title": "Синий экран остаточного следа", "cipher": "STOP 0x00003301 — Я здесь впервые, но уже знаю, что будет дальше.\nПрошлое, которого не было, оставило след в моей памяти.", "hint": "Что осталось в следе?", "hash": "63e0c823d3774068bfe2ade4116201501a19ebdd1e15e0a98127858304b3d03b", "flash": "КРОВЬ НА КЛАВИШАХ. НЕ ОСТАНАВЛИВАЙСЯ.", "flash_ms": 2200}, {"id": "03", "tag": "ШАХМАТЫ // ДОСКА", "title": "Позиция за твоей спиной", "cipher": "ХОД БЕЛЫХ\n8 r . b q k b . r\n7 p p p . . p p p\n6 . . . p . . . .\n5 . . . . P . . .\n4 . . . P . . . .\n3 . . N . . . . .\n2 P P P . . P P P\n1 R . B Q K B N R", "hint": "Цвет хода", "hash": "6fd88aef38539f834e0fab493e01888827273f548eb212e5ff1cf4fde4b6b2f3", "flash": "ОН СДЕЛАЛ ХОД ЗА ТВОЕЙ СПИНОЙ.", "flash_ms": 2200}, {"id": "04", "tag": "ПОТОК // 0101", "title": "Перехват канала", "cipher": "01101110 01101111 01101001 01110011 01100101", "hint": "ASCII из 5 байт", "hash": "efe2a5c09e6d49d7eb735c9875f77404be5b887bb3f56378038968d4e3ff8198", "flash": "СЛЫШИШЬ ЭТОТ ПИСК В УШАХ?", "flash_ms": 2200}, {"id": "05", "tag": "МОРЗЕ // СИГНАЛ", "title": "Последний узел", "cipher": "-.- . ... - .-. . .-..", "hint": "Кодовое слово", "hash": "07f15cde5b181425db8524becd96263d600c9652c7de5b89fe1a644f8fd0724b", "flash": "АРХИВ ОТКРЫТ. ОН УЖЕ ВИДИТ ТВОЙ ЭКРАН.", "flash_ms": 3000}];
+const STORAGE_DONE = "kriper_done_v1";
+const STORAGE_EXITS = "kriper_exits_v1";
 
-function creepyBeep(freq = 1480, dur = 0.16, type = "square") {
+localStorage.removeItem("cicada_gpt_banned_v1");
+localStorage.removeItem("c3301_ban");
+
+let done = JSON.parse(localStorage.getItem(STORAGE_DONE) || "[]");
+if (!Array.isArray(done)) done = [];
+let activeIdx = 0;
+let exits = parseInt(localStorage.getItem(STORAGE_EXITS) || "0", 10) || 0;
+let leaveGuard = 0;
+
+function audioCtx() {
   const C = window.AudioContext || window.webkitAudioContext;
-  if (!C) return;
-  const ctx = window.__ac || (window.__ac = new C());
+  if (!C) return null;
+  const ctx = window.__kCtx || (window.__kCtx = new C());
   if (ctx.state === "suspended") ctx.resume();
+  return ctx;
+}
+
+function beep(freq = 1650, dur = 0.14, type = "square", gainVal = 0.2) {
+  const ctx = audioCtx();
+  if (!ctx) return;
   const t = ctx.currentTime;
-  const o = ctx.createOscillator();
-  const g = ctx.createGain();
+  const o = ctx.createOscillator(), g = ctx.createGain();
   o.type = type;
   o.frequency.setValueAtTime(freq, t);
-  o.frequency.exponentialRampToValueAtTime(Math.max(120, freq * 0.45), t + dur);
+  o.frequency.exponentialRampToValueAtTime(Math.max(90, freq * 0.42), t + dur);
   g.gain.setValueAtTime(0.001, t);
-  g.gain.exponentialRampToValueAtTime(0.24, t + 0.015);
+  g.gain.exponentialRampToValueAtTime(gainVal, t + 0.015);
   g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   o.connect(g); g.connect(ctx.destination);
   o.start(t); o.stop(t + dur + 0.02);
 }
 
-function playVideoBeepPack() {
-  [1760, 920, 2340, 410].forEach((f, i) => {
-    setTimeout(() => creepyBeep(f, 0.12, i % 2 ? "sawtooth" : "square"), i * 110);
+function beepPack() {
+  [1920, 880, 2480, 520, 2850].forEach((f, i) => {
+    setTimeout(() => beep(f, 0.11, i % 2 ? "sawtooth" : "square", 0.18), i * 95);
   });
 }
 
-function triggerBloodFlash(text, ms = 2600) {
-  const box = document.getElementById("bloodFlash");
-  const msg = document.getElementById("bloodFlashMsg");
-  if (!box || !msg) return;
-  msg.textContent = text;
-  box.classList.add("show");
-  playVideoBeepPack();
-  setTimeout(() => box.classList.remove("show"), ms);
+function walrusRoar() {
+  const ctx = audioCtx();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  [0, 0.3, 0.66].forEach((d, i) => {
+    const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+    o.type = "sawtooth";
+    f.type = "lowpass";
+    f.frequency.setValueAtTime(300 - i * 35, t + d);
+    o.frequency.setValueAtTime(135, t + d);
+    o.frequency.exponentialRampToValueAtTime(58, t + d + 0.24);
+    g.gain.setValueAtTime(0.001, t + d);
+    g.gain.exponentialRampToValueAtTime(0.32, t + d + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.26);
+    o.connect(f); f.connect(g); g.connect(ctx.destination);
+    o.start(t + d); o.stop(t + d + 0.28);
+  });
 }
 
-const VIDEO_TASKS = [
-  {
-    title: "ЗАДАНИЕ 01 // АРХИВ (как в ролике)",
-    body: "1. Сомневайся\n2. Архив молчит о случившемся\n3. Остались воспоминания единиц\n4. Рукописи шифровали ещё неизвестным способом\n5. В архиве нет искомого единства\nПодсказка: 1 слово из п.5 (единство)",
-    answer: "единство",
-    onPass: () => triggerBloodFlash("Я ПСИХ. У МЕНЯ РАССТРОЙСТВО. ТЫ НЕ ДОЛЖЕН БЫЛ ЭТО ОТКРЫВАТЬ.", 3000)
-  },
-  {
-    title: "ЗАДАНИЕ 02 // BSOD ПАМЯТИ",
-    body: "Я здесь впервые, но уже знаю, что будет дальше.\nПрошлое, которого не было, оставило след в моей памяти.\nКод: 0x3301 -> слово 'память'",
-    answer: "память",
-    onPass: () => triggerBloodFlash("КРОВЬ НА КЛАВИШАХ... НЕ ОСТАНАВЛИВАЙСЯ.", 1800)
-  },
-  {
-    title: "ЗАДАНИЕ 03 // ХОД БЕЛЫХ",
-    body: "8 r . b q k b . r\n7 p p p . . p p p\n...\nНажми ПИСК и напиши цвет хода (белые)",
-    answer: "белые",
-    onPass: () => triggerBloodFlash("ОН СДЕЛАЛ ХОД ЗА ТВОЕЙ СПИНОЙ.", 1800)
-  },
-  {
-    title: "ЗАДАНИЕ 04 // 0101 ПОТОК",
-    body: "01101110 01101111 01101001 01110011 01100101\nВведи слово из сигнала (noise)",
-    answer: "noise",
-    onPass: () => triggerBloodFlash("СЛЫШИШЬ ЭТОТ ПИС?", 1800)
-  }
-];
-
-let vIdx = 0;
-function mountVideoQuest() {
-  const stage = document.getElementById("stage");
-  if (!stage) return;
-  const wrap = document.createElement("div");
-  wrap.id = "videoQuestBox";
-  wrap.style.marginTop = "18px";
-  stage.parentNode.insertBefore(wrap, stage.nextSibling);
-  renderVideoTask();
+function showScreamer(text, ms = 2600) {
+  const el = document.getElementById("screamer");
+  const txt = document.getElementById("screamerTxt");
+  txt.textContent = text;
+  el.classList.add("on");
+  beepPack();
+  setTimeout(() => el.classList.remove("on"), ms);
 }
 
-function renderVideoTask() {
-  const wrap = document.getElementById("videoQuestBox");
-  if (!wrap) return;
-  if (vIdx >= VIDEO_TASKS.length) {
-    wrap.innerHTML = '<div class="video-task-box">ВСЕ КРИПОВЫЕ ЗАДАНИЯ ПРОЙДЕНЫ.</div>';
-    return;
-  }
-  const t = VIDEO_TASKS[vIdx];
-  wrap.innerHTML = `
-    <div class="video-task-box"><strong>${t.title}</strong>
+function closeSoftBan() {
+  exits = 0;
+  localStorage.setItem(STORAGE_EXITS, "0");
+  document.getElementById("softBan").classList.remove("on");
+  updateFooter();
+}
 
-${t.body}</div>
+function onExitAttempt() {
+  if (done.length >= TASKS.length) return;
+  const now = Date.now();
+  if (now - leaveGuard < 900) return;
+  leaveGuard = now;
+  exits += 1;
+  localStorage.setItem(STORAGE_EXITS, String(exits));
+  updateFooter();
+  if (exits >= 2) {
+    document.getElementById("softBan").classList.add("on");
+    beepPack();
+  }
+}
+
+document.addEventListener("visibilitychange", () => { if (document.hidden) onExitAttempt(); });
+window.addEventListener("pagehide", onExitAttempt);
+
+async function sha256Norm(v) {
+  const norm = v.trim().toLowerCase().replace(/\s+/g, " ");
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(norm));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function updateFooter() {
+  document.getElementById("scoreTxt").textContent = `ПРОЙДЕНО: ${done.length} / ${TASKS.length}`;
+  document.getElementById("exitTxt").textContent = `ВИХОДІВ: ${exits} / 2`;
+  document.getElementById("stepPill").textContent = `УЗЕЛ ${TASKS[activeIdx].id} / 0${TASKS.length}`;
+}
+
+function renderTabs() {
+  const tabs = document.getElementById("tabs");
+  tabs.innerHTML = TASKS.map((t, i) => {
+    const cls = ["tab"];
+    if (i === activeIdx) cls.push("active");
+    if (done.includes(t.id)) cls.push("done");
+    return `<button type="button" class="${cls.join(" ")}" onclick="selectTask(${i})">${t.id} ${done.includes(t.id) ? "✓" : ""}</button>`;
+  }).join("");
+}
+
+function selectTask(i) {
+  activeIdx = i;
+  beep(1200, 0.06, "square", 0.1);
+  renderAll();
+}
+
+function renderStage() {
+  const t = TASKS[activeIdx];
+  const isDone = done.includes(t.id);
+  document.getElementById("stage").innerHTML = `
+    <div class="pill" style="margin-bottom:8px;display:inline-block">${t.tag}</div>
+    <h2 class="task-title">${t.title}</h2>
+    <div class="cipher">${t.cipher}</div>
+    <div class="hint">Подсказка: ${t.hint}${isDone ? " — [ЗАКРЫТО]" : ""}</div>
     <div class="row">
-      <input id="vAns" type="text" placeholder="Ответ на задание из видео">
-      <button type="button" class="btn" onclick="checkVideoTask()">ОТВЕТ</button>
-      <button type="button" class="btn ghost" onclick="playVideoBeepPack()">ПИСК</button>
+      <input id="ansInput" type="text" placeholder="Введи ключ..." autocomplete="off">
+      <button type="button" class="btn" onclick="submitAnswer()">ПРОВЕРИТЬ</button>
+      ${activeIdx < TASKS.length - 1 ? `<button type="button" class="btn ghost" onclick="selectTask(${activeIdx + 1})">ДАЛЕЕ</button>` : ""}
     </div>
-    <div class="err" id="vErr"></div>
+    <div class="err" id="errMsg"></div>
   `;
+  const inp = document.getElementById("ansInput");
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") submitAnswer(); });
 }
 
-function checkVideoTask() {
-  const inp = document.getElementById("vAns");
-  const err = document.getElementById("vErr");
-  if (!inp) return;
-  const val = inp.value.trim().toLowerCase();
-  const t = VIDEO_TASKS[vIdx];
-  if (val === t.answer) {
-    if (typeof t.onPass === "function") t.onPass();
-    vIdx += 1;
-    setTimeout(renderVideoTask, 350);
+async function submitAnswer() {
+  const inp = document.getElementById("ansInput");
+  const err = document.getElementById("errMsg");
+  const t = TASKS[activeIdx];
+  const digest = await sha256Norm(inp.value);
+  if (digest === t.hash) {
+    if (!done.includes(t.id)) {
+      done.push(t.id);
+      localStorage.setItem(STORAGE_DONE, JSON.stringify(done));
+    }
+    showScreamer(t.flash, t.flash_ms);
+    if (activeIdx < TASKS.length - 1) activeIdx += 1;
+    setTimeout(renderAll, 240);
   } else {
-    creepyBeep(260, 0.25, "sawtooth");
-    if (err) err.textContent = "Не тот сигнал.";
+    beep(220, 0.24, "sawtooth", 0.22);
+    err.textContent = "НЕ ТОТ СИГНАЛ. ОН СЛЫШИТ ОШИБКУ.";
   }
 }
 
-window.addEventListener("DOMContentLoaded", mountVideoQuest);
+function renderAll() {
+  renderTabs();
+  renderStage();
+  updateFooter();
+}
 
-</script></body></html>
+(() => {
+  const bc = document.getElementById("bloodCanvas"), bx = bc.getContext("2d");
+  const nc = document.getElementById("noiseCanvas"), nx = nc.getContext("2d");
+  let w = 0, h = 0, tick = 0;
+  const drips = Array.from({ length: 42 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    len: 40 + Math.random() * 140,
+    spd: 0.0018 + Math.random() * 0.004,
+    w: 1 + Math.random() * 3
+  }));
+
+  function resize() {
+    w = innerWidth; h = innerHeight;
+    bc.width = Math.max(1, Math.floor(w / 3));
+    bc.height = Math.max(1, Math.floor(h / 3));
+    nc.width = Math.max(1, Math.floor(w / 4));
+    nc.height = Math.max(1, Math.floor(h / 4));
+  }
+  resize();
+  addEventListener("resize", resize);
+
+  function frame() {
+    tick += 0.03;
+    const bw = bc.width, bh = bc.height;
+    bx.fillStyle = "rgba(22, 1, 3, 0.24)";
+    bx.fillRect(0, 0, bw, bh);
+    for (const d of drips) {
+      d.y = (d.y + d.spd) % 1.15;
+      const gx = d.x * bw, gy = d.y * bh;
+      bx.fillStyle = "rgba(185, 10, 18, 0.55)";
+      bx.fillRect(gx, gy - d.len * 0.25, d.w, d.len * 0.25);
+    }
+    const nw = nc.width, nh = nc.height;
+    const img = nx.createImageData(nw, nh);
+    const px = img.data;
+    for (let i = 0; i < px.length; i += 4) {
+      const v = Math.random() > 0.72 ? (Math.random() * 220) : 0;
+      px[i] = v; px[i + 1] = 0; px[i + 2] = 0; px[i + 3] = v ? 95 : 0;
+    }
+    nx.putImageData(img, 0, 0);
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+renderAll();
+</script>
+</body>
+</html>
