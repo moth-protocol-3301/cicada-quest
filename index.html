@@ -21,7 +21,121 @@
 body.banned .shell,body.banned .walrus,body.banned #bg,body.banned #cicada{display:none!important}
 .ban{display:none;position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 40%,#9b0c0c,#2b0202 80%);align-items:center;justify-content:center;text-align:center;padding:28px}
 body.banned .ban{display:flex}.ban div{font-family:"Caveat",cursive;font-size:clamp(46px,9vw,112px);line-height:1.04;color:#fff3f3;max-width:1120px}
+
+  body.kriper-mode {
+    image-rendering: pixelated;
+    background: #040705 !important;
+  }
+  body.kriper-mode .card {
+    border-radius: 0 !important;
+    border-color: rgba(120, 255, 165, 0.35) !important;
+    background: rgba(4, 10, 7, 0.9) !important;
+    box-shadow: 0 0 0 1px rgba(0, 255, 120, 0.14), 0 24px 70px rgba(0, 0, 0, 0.9) !important;
+  }
+  .kriper-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.38) 0px,
+        rgba(0, 0, 0, 0.38) 2px,
+        transparent 2px,
+        transparent 5px
+      ),
+      radial-gradient(circle at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.78) 100%);
+  }
+  body.kriper-mode .kriper-overlay {
+    opacity: 1;
+  }
+  .kriper-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 0 0 16px;
+  }
+  .k-btn {
+    padding: 7px 11px;
+    border: 1px solid rgba(130, 255, 175, 0.35);
+    background: #07120c;
+    color: #b7ffcf;
+    font: 11px/1 "JetBrains Mono", monospace;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+  }
+  .k-btn.active {
+    background: #b7ffcf;
+    color: #041008;
+    font-weight: 700;
+  }
+  .k-screen {
+    display: none;
+    margin: 0 0 18px;
+    padding: 14px;
+    border: 1px solid rgba(130, 255, 175, 0.28);
+    font: 12.5px/1.55 "JetBrains Mono", monospace;
+    white-space: pre-wrap;
+    overflow: hidden;
+  }
+  body.kriper-mode .k-screen.active {
+    display: block;
+  }
+  .k-screen.bsod {
+    background: #0b24b8;
+    color: #eef3ff;
+    border-color: #8aa4ff;
+  }
+  .k-screen.archive {
+    background: #050806;
+    color: #9ef5b8;
+  }
+  .k-screen.chess {
+    background: #07163b;
+    color: #dce8ff;
+  }
+  .k-screen.matrix {
+    background: #040605;
+    color: #46f286;
+    max-height: 150px;
+  }
+
 </style></head><body>
+
+<div class="kriper-overlay" id="kriperOverlay"></div>
+<div class="kriper-bar" id="kriperBar">
+  <button type="button" class="k-btn" id="toggleKriper" onclick="toggleKriper()">KRIPER // OFF</button>
+  <button type="button" class="k-btn" onclick="setKriperScene('archive')">АРХІВ</button>
+  <button type="button" class="k-btn" onclick="setKriperScene('bsod')">BSOD</button>
+  <button type="button" class="k-btn" onclick="setKriperScene('chess')">ШАХИ</button>
+  <button type="button" class="k-btn" onclick="setKriperScene('matrix')">0101</button>
+</div>
+<div class="k-screen archive" id="kSceneArchive">1. Сомневайся
+2. Архив молчит о случившемся
+3. Остались воспоминания единиц
+4. Рукописи шифровали
+   ещё неизвестным способом
+5. Теперь всё очевидно:
+   В архиве нет искомого единства</div>
+<div class="k-screen bsod" id="kSceneBsod">Я здесь впервые, но уже знаю, что будет дальше.
+Прошлое, которого не было, оставило след в моей памяти.
+Я оказался там, откуда никогда не уходил.
+Спасибо,</div>
+<div class="k-screen chess" id="kSceneChess">ХОД БЕЛЫХ
+8  r . b q k b . r
+7  p p p . . p p p
+6  . . . p . . . .
+5  . . . . P . . .
+4  . . . P . . . .
+3  . . N . . . . .
+2  P P P . . P P P
+1  R . B Q K B N R
+   a b c d e f g h</div>
+<div class="k-screen matrix" id="kSceneMatrix"></div>
+
 <canvas id="bg"></canvas><canvas id="cicada"></canvas>
 <aside class="walrus l"><svg viewBox="0 0 160 110"><ellipse cx="82" cy="68" rx="46" ry="26" fill="#252b36" stroke="#9aa3b2"/><circle cx="62" cy="52" r="18" fill="#323a48" stroke="#d0d7e2"/><circle cx="56" cy="48" r="2.5" fill="#fff"/><path d="M55 62 L52 86 M68 62 L71 86" stroke="#eef1f6" stroke-width="4" stroke-linecap="round"/></svg><button onclick="walrusSound()">Морж L // Звук</button></aside>
 <aside class="walrus r"><svg viewBox="0 0 160 110"><ellipse cx="82" cy="68" rx="46" ry="26" fill="#252b36" stroke="#9aa3b2"/><circle cx="62" cy="52" r="18" fill="#323a48" stroke="#d0d7e2"/><circle cx="56" cy="48" r="2.5" fill="#fff"/><path d="M55 62 L52 86 M68 62 L71 86" stroke="#eef1f6" stroke-width="4" stroke-linecap="round"/></svg><button onclick="walrusSound()">Морж R // Звук</button></aside>
