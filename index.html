@@ -315,9 +315,91 @@ input {
   place-items: center;
 }
 .qr-lock__qr canvas { width: 136px; height: 136px; image-rendering: pixelated; }
+
+  .psycho-toast {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 995;
+    background: radial-gradient(circle at 50% 40%, rgba(185, 6, 16, 0.96), rgba(16, 0, 2, 0.99) 80%);
+    align-items: center;
+    justify-content: center;
+    padding: 22px;
+    text-align: center;
+  }
+  .psycho-toast.on {
+    display: flex;
+    animation: jitt 0.12s infinite alternate;
+  }
+  .psycho-toast__box {
+    max-width: 640px;
+    width: 100%;
+    border: 2px solid #ff6262;
+    background: rgba(11, 0, 2, 0.95);
+    padding: 26px 22px;
+    box-shadow: 0 0 85px rgba(255, 0, 0, 0.65);
+  }
+  .psycho-toast__img {
+    width: 148px;
+    max-width: 65%;
+    height: auto;
+    margin: 0 auto 14px;
+    display: block;
+    border: 1px solid #ff6b6b;
+    object-fit: cover;
+  }
+  .psycho-toast__kicker {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: #ff9c9c;
+    margin-bottom: 8px;
+  }
+  .psycho-toast__msg {
+    font-family: "VT323", monospace;
+    font-size: clamp(34px, 7.5vw, 66px);
+    line-height: 1.02;
+    color: #fff;
+    text-shadow: 0 0 24px #f00;
+    margin: 0 0 18px;
+  }
+  .psycho-finale {
+    margin-top: 16px;
+    border: 2px solid #ff5c5c;
+    background: radial-gradient(circle at 50% 25%, rgba(145, 5, 13, 0.65), rgba(10, 0, 2, 0.96) 78%);
+    padding: 24px 20px;
+    text-align: center;
+    box-shadow: 0 0 65px rgba(255, 0, 0, 0.45);
+  }
+  .psycho-finale__title {
+    font-family: "VT323", monospace;
+    font-size: clamp(36px, 8vw, 68px);
+    line-height: 1;
+    margin: 0 0 12px;
+    color: #fff;
+    text-shadow: 0 0 26px #f00;
+  }
+  .psycho-finale__body {
+    font-size: 13px;
+    line-height: 1.72;
+    color: #ffd8d8;
+    max-width: 560px;
+    margin: 0 auto 18px;
+    white-space: pre-line;
+  }
+
 </style>
 </head>
 <body>
+
+<div class="psycho-toast" id="psychoToast">
+  <div class="psycho-toast__box">
+    <img class="psycho-toast__img" src="psycho.jpg" alt="" onerror="this.style.display='none'">
+    <div class="psycho-toast__kicker" id="toastKicker">ПОЗДРАВЛЕНИЕ // 01</div>
+    <div class="psycho-toast__msg" id="toastMsg"></div>
+    <button type="button" class="btn" onclick="closePsychoToast()">ДАЛЬШЕ</button>
+  </div>
+</div>
+
 <canvas id="bloodCanvas"></canvas>
 <canvas id="noiseCanvas"></canvas>
 <div class="crt-scan"></div>
@@ -664,6 +746,98 @@ function playCreepyMorse(pattern = "-.- . ... - .-. . .-..") {
     else if (ch === " ") cursor += gapChar / 1000;
     else if (ch === "/") cursor += gapWord / 1000;
   }
+}
+
+
+const PSYCHO_CONGRATS = {
+  "01": "Хватит смеяться. Первый ключ совпал. Я запомнил, как ты дрогнул.",
+  "02": "Неплохо для чужого кэша. Вспомнил то, чего никогда не было?",
+  "03": "Ход принят. Доска помнит каждого, кто заглядывал в монитор.",
+  "04": "Шум расчистился. Теперь ты слышишь меня без помех.",
+  "05": "Последний узел сдался. Дверь заперта с твоей стороны."
+};
+
+let toastTimer = null;
+
+function showPsychoCongrats(taskId, isFinal) {
+  const el = document.getElementById("psychoToast");
+  const kicker = document.getElementById("toastKicker");
+  const msg = document.getElementById("toastMsg");
+  if (!el || !kicker || !msg) return;
+  kicker.textContent = isFinal ? "ФИНАЛЬНЫЙ ОТВЕТ ПСИХА" : `ПОЗДРАВЛЕНИЕ ОТ ПСИХА // ${taskId}`;
+  msg.textContent = isFinal
+    ? "Ты дошёл до конца. Значит, расстройство теперь общее."
+    : (PSYCHO_CONGRATS[taskId] || "Ключ принят. Не останавливайся.");
+  el.classList.add("on");
+  if (typeof beepBurst === "function") beepBurst();
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => closePsychoToast(), isFinal ? 3600 : 2500);
+}
+
+function closePsychoToast() {
+  clearTimeout(toastTimer);
+  const el = document.getElementById("psychoToast");
+  if (el) el.classList.remove("on");
+  if (typeof render === "function") render();
+}
+
+function renderPsychoFinaleHtml() {
+  return `
+    <div class="psycho-finale">
+      <div class="tag" style="margin-bottom:10px">ОТВЕТ // КРИПЕР 2004</div>
+      <h2 class="psycho-finale__title">ТЫ ДОШЁЛ. ЗРЯ.</h2>
+      <div class="psycho-finale__body">Все пять узлов закрыты. Но ответа нет — есть только я.
+Я не искал умного. Мне нужен был тот, кто досидит до тишины.
+Закрой вкладку. Если вернёшься — я уже буду ждать в следующем кадре.</div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        <button type="button" class="btn ghost" onclick="if(typeof playCreepyMorse==='function')playCreepyMorse('-.- . ... - .-. . .-..')">ПОСЛУШАТЬ ФИНАЛ</button>
+        <button type="button" class="btn" onclick="idx=0;render()">ВЕРНУТЬСЯ К УЗЛАМ</button>
+      </div>
+    </div>
+  `;
+}
+
+// Подменяем обработку верного ответа, чтобы после вспышки шло поздравление, а на 5/5 — финальный ответ психа
+window.checkAns = async function () {
+  const inp = document.getElementById("ans");
+  const t = TASKS[idx];
+  if (!inp || !t) return;
+  if (await sha256Norm(inp.value) === t.hash) {
+    if (!done.includes(t.id)) {
+      done.push(t.id);
+      localStorage.setItem(DONE_KEY, JSON.stringify(done));
+    }
+    const allDone = done.length >= TASKS.length;
+    if (typeof flashMsg === "function") flashMsg(t.flash, 1400);
+    if (idx < TASKS.length - 1) idx += 1;
+    setTimeout(() => {
+      if (typeof render === "function") render();
+      showPsychoCongrats(t.id, allDone);
+    }, 1450);
+  } else {
+    if (typeof tone === "function") tone(210, 0.25, "sawtooth", 0.24);
+    const err = document.getElementById("err");
+    if (err) err.textContent = "НЕВЕРНО. ОН СЛЫШИТ ОШИБКУ.";
+  }
+};
+
+// Оборачиваем render(), чтобы при 5/5 внизу (или по кнопке ФИНАЛ) показывался ответ психа
+if (typeof render === "function" && !window.__psychoRenderWrapped) {
+  window.__psychoRenderWrapped = true;
+  const origRender = render;
+  render = function () {
+    origRender();
+    const prog = document.getElementById("progTxt");
+    const stage = document.getElementById("stage");
+    if (!stage) return;
+    if (done.length >= TASKS.length) {
+      if (prog) prog.textContent = `ПРОЙДЕНО: ${done.length} / ${TASKS.length} // ОТВЕТ ПОЛУЧЕН`;
+      if (!stage.querySelector(".psycho-finale")) {
+        stage.insertAdjacentHTML("beforeend", renderPsychoFinaleHtml());
+      }
+    }
+  };
+  render();
 }
 
 </script>
