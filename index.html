@@ -408,6 +408,81 @@ input {
     line-height: 1.5;
   }
 
+
+  .intro__box .btn,
+  .btn-blood-drip {
+    position: relative;
+    overflow: visible;
+    background: linear-gradient(180deg, #c90a18 0%, #680209 100%);
+    border: 1px solid #ff7b7b;
+    color: #fff;
+    box-shadow: 0 0 26px rgba(210, 0, 18, 0.55), inset 0 1px 0 rgba(255, 190, 190, 0.35);
+    transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+  }
+  .intro__box .btn::before,
+  .intro__box .btn::after,
+  .btn-blood-drip::before,
+  .btn-blood-drip::after {
+    content: "";
+    position: absolute;
+    top: calc(100% - 2px);
+    width: 7px;
+    height: 18px;
+    border-radius: 0 0 999px 999px;
+    background: linear-gradient(180deg, #a80410 0%, #ff1e2d 65%, #5c0006 100%);
+    box-shadow: 0 4px 10px rgba(180, 0, 12, 0.65);
+    pointer-events: none;
+    animation: bloodDripBtn 2.8s ease-in infinite;
+  }
+  .intro__box .btn::before,
+  .btn-blood-drip::before {
+    left: 22%;
+    animation-delay: 0.2s;
+  }
+  .intro__box .btn::after,
+  .btn-blood-drip::after {
+    left: 72%;
+    width: 5px;
+    height: 26px;
+    animation-delay: 1.35s;
+  }
+  .intro__box .btn span.drip-mid,
+  .btn-blood-drip span.drip-mid {
+    position: absolute;
+    top: calc(100% - 2px);
+    left: 48%;
+    width: 6px;
+    height: 32px;
+    border-radius: 0 0 999px 999px;
+    background: linear-gradient(180deg, #b80512 0%, #ff2636 70%, #4b0005 100%);
+    pointer-events: none;
+    animation: bloodDripBtn 3.3s ease-in infinite 0.8s;
+  }
+  @keyframes bloodDripBtn {
+    0% {
+      transform: translateY(-2px) scaleY(0.25);
+      opacity: 0.95;
+    }
+    55% {
+      transform: translateY(10px) scaleY(1.05);
+      opacity: 1;
+    }
+    92% {
+      transform: translateY(26px) scaleY(1.25);
+      opacity: 0.85;
+    }
+    100% {
+      transform: translateY(34px) scaleY(0.4);
+      opacity: 0;
+    }
+  }
+  .intro__box .btn.is-bleeding,
+  .btn-blood-drip.is-bleeding {
+    transform: scale(0.97);
+    filter: brightness(1.35) saturate(1.4);
+    box-shadow: 0 0 48px rgba(255, 16, 32, 0.95);
+  }
+
 </style>
 </head>
 <body>
@@ -907,6 +982,65 @@ if (typeof render === "function" && !window.__psychoRenderWrapped) {
   render();
 }
 
+</script>
+<script>
+(function enhanceBloodEntryButton() {
+  const intro = document.getElementById("psychoIntro");
+  if (!intro) return;
+  const btn = intro.querySelector("button.btn");
+  if (!btn) return;
+  btn.classList.add("btn-blood-drip");
+  if (!btn.querySelector(".drip-mid")) {
+    const mid = document.createElement("span");
+    mid.className = "drip-mid";
+    mid.setAttribute("aria-hidden", "true");
+    btn.appendChild(mid);
+  }
+
+  function spawnBloodStreak(clientX) {
+    const rect = btn.getBoundingClientRect();
+    const x = clientX ? Math.max(8, Math.min(rect.width - 8, clientX - rect.left)) : rect.width * 0.5;
+    for (let i = 0; i < 4; i++) {
+      const drop = document.createElement("i");
+      const offset = (i - 1.5) * 14 + (Math.random() * 8 - 4);
+      const len = 38 + Math.random() * 55;
+      drop.style.cssText = [
+        "position:fixed",
+        `left:${rect.left + x + offset}px`,
+        `top:${rect.bottom - 4}px`,
+        `width:${4 + Math.random() * 4}px`,
+        "height:10px",
+        "border-radius:0 0 999px 999px",
+        "background:linear-gradient(180deg,#d90918,#5a0006)",
+        "box-shadow:0 0 10px rgba(255,0,20,0.8)",
+        "pointer-events:none",
+        "z-index:1005",
+        `transition:transform ${420 + i * 90}ms cubic-bezier(.4,0,.9,.6), opacity 520ms ease-out`
+      ].join(";");
+      document.body.appendChild(drop);
+      requestAnimationFrame(() => {
+        drop.style.transform = `translateY(${len}px) scaleY(2.6)`;
+        drop.style.opacity = "0";
+      });
+      setTimeout(() => drop.remove(), 680);
+    }
+  }
+
+  btn.addEventListener("pointerdown", (e) => {
+    btn.classList.add("is-bleeding");
+    spawnBloodStreak(e.clientX);
+    if (typeof tone === "function") tone(120, 0.22, "sawtooth", 0.25);
+  });
+
+  if (typeof enterQuest === "function" && !window.__enterQuestBloodWrapped) {
+    window.__enterQuestBloodWrapped = true;
+    const origEnter = enterQuest;
+    enterQuest = function () {
+      spawnBloodStreak();
+      setTimeout(() => origEnter(), 190);
+    };
+  }
+})();
 </script>
 </body>
 </html>
