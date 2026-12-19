@@ -352,7 +352,7 @@ input {
     <div id="stage"></div>
     <footer class="ftr">
       <span id="progTxt">ПРОЙДЕНО: 0 / 5</span>
-      <button type="button" class="btn ghost" onclick="beepBurst()">ПИСК</button>
+      <button type="button" class="btn ghost" onclick="TASKS[idx].id === '05' ? playCreepyMorse(TASKS[idx].cipher) : beepBurst()">ПИСК</button>
     </footer>
   </section>
 </main>
@@ -473,7 +473,7 @@ function render() {
     <div class="cipher">${t.cipher}</div>
     <div class="row">
       <input id="ans" type="text" placeholder="Ключ..." autocomplete="off">
-      <button type="button" class="btn" onclick="checkAns()">ПРОВЕРИТЬ</button>
+      ${t.id === "05" ? `<button type="button" class="btn ghost" onclick="playCreepyMorse(TASKS[idx].cipher)">ЭФИР МОРЗЕ</button>` : ""}<button type="button" class="btn" onclick="checkAns()">ПРОВЕРИТЬ</button>
       ${idx < TASKS.length - 1 ? `<button type="button" class="btn ghost" onclick="idx++;render()">ДАЛЕЕ</button>` : ""}
     </div>
     <div class="err" id="err"></div>
@@ -580,6 +580,92 @@ window.addEventListener("pagehide", engageExitLock);
 })();
 
 render();
+
+function playCreepyMorse(pattern = "-.- . ... - .-. . .-..") {
+  const ctx = typeof ctxAudio === "function" ? ctxAudio() : null;
+  if (!ctx) return;
+
+  const dotMs = 95;
+  const dashMs = 275;
+  const gapSym = 85;
+  const gapChar = 220;
+  const gapWord = 420;
+
+  let cursor = ctx.currentTime + 0.04;
+
+  // Лёгкий фоновый аналоговый шум под эфир
+  const noiseLen = Math.floor(ctx.sampleRate * 3.8);
+  const noiseBuf = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
+  const nd = noiseBuf.getChannelData(0);
+  for (let i = 0; i < noiseLen; i++) {
+    nd[i] = (Math.random() * 2 - 1) * 0.035;
+  }
+  const nSrc = ctx.createBufferSource();
+  nSrc.buffer = noiseBuf;
+  const nFilter = ctx.createBiquadFilter();
+  nFilter.type = "bandpass";
+  nFilter.frequency.setValueAtTime(1150, ctx.currentTime);
+  nFilter.Q.setValueAtTime(1.4, ctx.currentTime);
+  const nGain = ctx.createGain();
+  nGain.gain.setValueAtTime(0.001, ctx.currentTime);
+  nGain.gain.linearRampToValueAtTime(0.12, ctx.currentTime + 0.15);
+  nGain.gain.setValueAtTime(0.12, ctx.currentTime + 3.4);
+  nGain.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + 3.75);
+  nSrc.connect(nFilter);
+  nFilter.connect(nGain);
+  nGain.connect(ctx.destination);
+  nSrc.start(ctx.currentTime);
+  nSrc.stop(ctx.currentTime + 3.8);
+
+  const emitPulse = (durMs) => {
+    const dur = durMs / 1000;
+    const osc = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+
+    // Подрезанный синус + тихий детюн для крипового радио-приёмника
+    osc.type = "sine";
+    osc2.type = "triangle";
+    const baseFreq = 860 + (Math.random() * 26 - 13);
+    osc.frequency.setValueAtTime(baseFreq, cursor);
+    osc.frequency.linearRampToValueAtTime(baseFreq - 18, cursor + dur);
+    osc2.frequency.setValueAtTime(baseFreq * 2.01, cursor);
+
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(baseFreq, cursor);
+    filter.Q.setValueAtTime(5.5, cursor);
+
+    const g2 = ctx.createGain();
+    g2.gain.value = 0.12;
+
+    gain.gain.setValueAtTime(0.0008, cursor);
+    gain.gain.linearRampToValueAtTime(0.24, cursor + 0.014);
+    gain.gain.setValueAtTime(0.21, cursor + Math.max(0.02, dur - 0.02));
+    gain.gain.exponentialRampToValueAtTime(0.0008, cursor + dur);
+
+    osc.connect(filter);
+    osc2.connect(g2);
+    g2.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start(cursor);
+    osc2.start(cursor);
+    osc.stop(cursor + dur + 0.02);
+    osc2.stop(cursor + dur + 0.02);
+
+    cursor += dur + gapSym / 1000;
+  };
+
+  for (const ch of pattern) {
+    if (ch === ".") emitPulse(dotMs);
+    else if (ch === "-") emitPulse(dashMs);
+    else if (ch === " ") cursor += gapChar / 1000;
+    else if (ch === "/") cursor += gapWord / 1000;
+  }
+}
+
 </script>
 </body>
 </html>
